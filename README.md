@@ -1,5 +1,35 @@
 # 星垒 · 联机 2v2 权威服务端
 
+
+## 0. 五步上线（要注册哪两个账号）
+
+只需要 **两个免费账号**，全程不绑卡、不花钱：
+
+| 顺序 | 去哪里注册 | 注册网址 | 用来做什么 |
+| --- | --- | --- | --- |
+| 1 | GitHub | https://github.com/signup | 存放服务端代码（Render 从这里拉取代码） |
+| 2 | Render | https://dashboard.render.com/signup | 托管 Node 服务，提供 WebSocket 端点 |
+
+> 备选：Fly.io（https://fly.io/signup）、Railway（https://railway.app）。
+> 这两家要绑卡/充值，且按量计费；**要 0 元方案就用 Render 免费版**。
+
+**注册完之后的五步：**
+
+```bash
+# 1) 在 GitHub 新建一个空仓库（不要勾 README/LICENSE/.gitignore），例如 starhold-server
+# 2) 把本目录推上去（在仓库根目录执行）：
+git remote add origin https://github.com/<你的GitHub用户名>/starhold-server.git
+git push -u origin main
+# 3) 打开 https://dashboard.render.com → New → Blueprint
+# 4) 选刚才那个仓库 → Render 自动识别根目录的 render.yaml → Apply
+# 5) 等 2~3 分钟构建完成，拿到 https://starhold-online-2v2.onrender.com
+```
+
+部署完在游戏大厅的「联机服务器地址」里填 **`starhold-online-2v2.onrender.com`**（不要带 `https://`，
+客户端会自动补 `wss://` 并追加 `/ws`）。
+
+---
+
 一个 Node 进程同时提供三样东西：
 
 | 能力 | 地址 | 说明 |
