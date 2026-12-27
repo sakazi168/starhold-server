@@ -1,0 +1,27 @@
+# Fly.io —— 支持 WebSocket；数据盘需先执行：fly volumes create starhold_data
+app = "starhold-online-2v2"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  HOST = "0.0.0.0"
+  DATA_DIR = "/data"
+  # 不保留战绩就改成 "memory"，同时可以删掉下面的 [[mounts]] 与 volumes，省掉卷的钱
+  STATS = "sqlite"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+[[mounts]]
+  source = "starhold_data"
+  destination = "/data"
+
+[experimental]
+  cmd = "node src/server.js"

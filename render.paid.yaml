@@ -1,0 +1,25 @@
+# Render Blueprint（付费档：常驻 + 持久盘 + 长期战绩）—— 需要绑定支付方式
+# 用法：把本文件重命名为 render.yaml 覆盖仓库根目录的同名文件，再在 Render 里 Apply
+services:
+  - type: web
+    name: starhold-online-2v2
+    runtime: node
+    plan: starter        # 512MB / $7 每月起；不会因空闲休眠
+    region: singapore
+    buildCommand: npm install --omit=dev --no-audit --no-fund
+    startCommand: node src/server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22.x"
+      - key: HOST
+        value: 0.0.0.0
+      - key: STATS
+        value: sqlite      # 落库到 DATA_DIR（下面的持久盘）
+      - key: DATA_DIR
+        value: /opt/render/project/src/data
+    disk:
+      name: starhold-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

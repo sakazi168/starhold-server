@@ -1,0 +1,27 @@
+# Render Blueprint（免费版，$0）—— 支持 WebSocket，点一下即可部署
+# 部署：https://render.com/deploy?repo=<你的仓库地址>
+#
+# 本版本 = **不保留战绩**：STATS=memory，统计只存在内存里，实例重启/休眠后清零。
+# 因此 **不需要持久盘**，也不需要 node:sqlite —— 免费档就是完整方案，$0 成本。
+#
+# 如果想长期保留战绩：把仓库根目录的 render.yaml 换成 render.paid.yaml
+# （付费档 $7/月起，支持持久盘、不会因空闲休眠、战绩跨重启保留）。
+services:
+  - type: web
+    name: starhold-online-2v2
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install --omit=dev --no-audit --no-fund
+    startCommand: node src/server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22.x"
+      - key: HOST
+        value: 0.0.0.0
+      - key: STATS
+        value: memory
+      - key: DATA_DIR
+        value: /opt/render/project/src/data

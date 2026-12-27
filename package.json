@@ -1,0 +1,19 @@
+{
+  "name": "starhold-server",
+  "version": "2.0.0",
+  "private": true,
+  "description": "星垒 · PVP 卡牌对战 —— 联机 2v2 权威服务端",
+  "main": "src/server.js",
+  "scripts": {
+    "sync": "node scripts/sync-client.js",
+    "build:engine": "node scripts/extract-engine.js",
+    "start": "node src/server.js",
+    "test": "node test/engine.test.js"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
