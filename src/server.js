@@ -89,7 +89,7 @@ function serveStatic(req, res) {
   });
 }
 
-const server = http.createServer((req, res) => {
+function handleRequest(req, res) {
   if (req.url === "/favicon.ico") { res.writeHead(204); return res.end(); }
   if (req.url === "/healthz") {
     res.writeHead(200, {
@@ -100,12 +100,14 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify({ ok: true, rooms: rooms.rooms.size, store: store.kind }));
   }
   serveStatic(req, res);
-});
+}
+
+const server = http.createServer(handleRequest);
 
 /* 自管 upgrade：部分隧道/反代会改写路径，这里放宽到"路径以 /ws 结尾"，
    同时记录实际收到的路径，便于排查代理改写。 */
 const wss = new WebSocketServer({ noServer: true });
-server.on("upgrade", (request, socket, head) => {
+function handleUpgrade(request, socket, head) {
   let pathname = "";
   try { pathname = new URL(request.url, "http://localhost").pathname; } catch { pathname = request.url || ""; }
   if (!/\/ws\/?$/.test(pathname)) {
@@ -114,7 +116,8 @@ server.on("upgrade", (request, socket, head) => {
     return;
   }
   wss.handleUpgrade(request, socket, head, ws => wss.emit("connection", ws, request));
-});
+}
+server.on("upgrade", handleUpgrade);
 
 let playerSeq = 0;
 
@@ -218,6 +221,22 @@ function handleMessage(player, message) {
 server.listen(PORT, HOST, () => {
   console.log(`[星垒] 联机 2v2 服务端已启动：http://${HOST}:${PORT}  （WebSocket: ws://${HOST}:${PORT}/ws，战绩模式：${store.kind}）`);
 });
+
+/* 端口兜底：托管平台注入的 PORT 与它实际探测的目标端口可能不一致
+   （例如 Dockerfile 的 EXPOSE 8787 与平台默认目标端口 8080 不匹配），
+   健康检查就会一直连不上。这里额外监听几个常见端口，
+   它们共用同一套房间状态、同一份 WS 处理，任意端口被占用都不影响其它端口。 */
+for (const extraPort of [8787, 8080]) {
+  if (extraPort === PORT) continue;
+  const extra = http.createServer(handleRequest);
+  extra.on("upgrade", handleUpgrade);
+  extra.on("error", error => {
+    if (!error || error.code !== "EADDRINUSE") console.warn(`[网络] 端口 ${extraPort} 监听失败：${error && error.message}`);
+  });
+  extra.listen(extraPort, HOST, () => {
+    console.log(`[网络] 额外监听 http://${HOST}:${extraPort}（兼容不同平台的探测端口）`);
+  });
+}
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
