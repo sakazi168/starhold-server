@@ -10,8 +10,9 @@
 | 1 | GitHub | https://github.com/signup | 存放服务端代码（Render 从这里拉取代码） |
 | 2 | Render | https://dashboard.render.com/signup | 托管 Node 服务，提供 WebSocket 端点 |
 
-> 备选：Fly.io（https://fly.io/signup）、Railway（https://railway.app）。
-> 这两家要绑卡/充值，且按量计费；**要 0 元方案就用 Render 免费版**。
+> 备选：**Railway（https://railway.app）Free 档同样免绑卡**，适合 Render 强制要卡时的替代；
+> Fly.io（https://fly.io/signup）需要绑卡。
+> 注意：Zeabur 已官宣 2026-12-31 停运并停止新注册，不再可用。
 
 **本仓库已推好，代码就在这里：** https://github.com/sakazi168/starhold-server
 
@@ -103,7 +104,7 @@ STATS=off    node src/server.js   # 完全不记录战绩（客户端会自动�
 | --- | --- | --- | --- |
 | **Render（免费版）** | `render.yaml` | 仓库根目录放该文件 → Render 控制台 New → Blueprint → 选仓库 → Apply | $0（模板默认 `STATS=memory`，不需要持久盘；**注意：2026 年新建服务时可能弹「需要付款信息」，点 Cancel 可跳过**） |
 | **Zeabur（免费版）** | `Dockerfile`（仓库已有） | Zeabur 控制台 New Project → Add Service → Git → 选仓库 → 自动识别 Dockerfile → 部署 | $0（官方文档明确 **无需绑定信用卡**，注册即部署；空闲会自动休眠，冷启动几秒） |
-| **Railway（Hobby）** | `railway.json` | Railway 控制台 New → From GitHub → 自动读取 railway.json | $5/月（含 $5 用量额度，256MB 够用） |
+| **Railway（Free 档）** | `railway.json` | Railway 控制台 New Project → Deploy from GitHub Repo → 自动读取 railway.json | $0（官方定价页 Free 档明确 **No credit card required**；1 vCPU / 0.5GB RAM，服务空闲会休眠） |
 | **Fly.io** | `fly.toml` + `Dockerfile` | `fly launch --no-deploy` → 覆盖这两个文件 → `fly volumes create starhold_data` → `fly deploy` | 约 $2–5/月（按秒计费，无月费） |
 | Render 付费档 | `render.paid.yaml` | 覆盖仓库根目录的 `render.yaml` 后 Apply | $7/月起，常驻不休眠 + 持久盘 |
 
