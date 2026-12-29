@@ -101,7 +101,8 @@ STATS=off    node src/server.js   # 完全不记录战绩（客户端会自动�
 
 | 平台 | 需要的文件 | 操作 | 费用 |
 | --- | --- | --- | --- |
-| **Render（免费版）** | `render.yaml` | 仓库根目录放该文件 → Render 控制台 New → Blueprint → 选仓库 → Apply | $0（模板默认 `STATS=memory`，不需要持久盘） |
+| **Render（免费版）** | `render.yaml` | 仓库根目录放该文件 → Render 控制台 New → Blueprint → 选仓库 → Apply | $0（模板默认 `STATS=memory`，不需要持久盘；**注意：2026 年新建服务时可能弹「需要付款信息」，点 Cancel 可跳过**） |
+| **Zeabur（免费版）** | `Dockerfile`（仓库已有） | Zeabur 控制台 New Project → Add Service → Git → 选仓库 → 自动识别 Dockerfile → 部署 | $0（官方文档明确 **无需绑定信用卡**，注册即部署；空闲会自动休眠，冷启动几秒） |
 | **Railway（Hobby）** | `railway.json` | Railway 控制台 New → From GitHub → 自动读取 railway.json | $5/月（含 $5 用量额度，256MB 够用） |
 | **Fly.io** | `fly.toml` + `Dockerfile` | `fly launch --no-deploy` → 覆盖这两个文件 → `fly volumes create starhold_data` → `fly deploy` | 约 $2–5/月（按秒计费，无月费） |
 | Render 付费档 | `render.paid.yaml` | 覆盖仓库根目录的 `render.yaml` 后 Apply | $7/月起，常驻不休眠 + 持久盘 |

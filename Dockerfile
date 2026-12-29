@@ -11,7 +11,9 @@ COPY web ./web
 
 # 战绩目录（托管平台请挂持久盘到该路径，否则重建会丢历史）
 RUN mkdir -p /app/data && chmod 777 /app/data
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=8787 DATA_DIR=/app/data
+# 不写死 PORT：托管平台（Zeabur 等）会注入自己的 PORT，服务端按 $PORT 监听；
+# 未注入时回落到 8787，与下面的 EXPOSE 一致
+ENV NODE_ENV=production HOST=0.0.0.0 DATA_DIR=/app/data
 
 EXPOSE 8787
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
