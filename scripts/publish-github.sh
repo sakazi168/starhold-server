@@ -31,7 +31,9 @@ OWNER=$(curl -4 -sS -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vn
   https://api.github.com/user | python3 -c 'import sys,json; print(json.load(sys.stdin)["login"])')
 AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
 git remote remove origin 2>/dev/null || true
-git -c http.extraHeader="Authorization: Basic $AUTH" push -u origin "https://github.com/$OWNER/$REPO_NAME.git" main
+git remote add origin "https://github.com/$OWNER/$REPO_NAME.git"
+BR=$(git rev-parse --abbrev-ref HEAD)
+git -c http.extraHeader="Authorization: Basic $AUTH" push -u origin "$BR:main"
 
 echo
 echo "✅ 推送完成：https://github.com/$OWNER/$REPO_NAME"

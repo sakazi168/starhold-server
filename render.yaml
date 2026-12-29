@@ -1,5 +1,5 @@
 # Render Blueprint（免费版，$0）—— 支持 WebSocket，点一下即可部署
-# 部署：https://render.com/deploy?repo=<你的仓库地址>
+# 部署：https://render.com/deploy?repo=https://github.com/sakazi168/starhold-server
 #
 # 本版本 = **不保留战绩**：STATS=memory，统计只存在内存里，实例重启/休眠后清零。
 # 因此 **不需要持久盘**，也不需要 node:sqlite —— 免费档就是完整方案，$0 成本。

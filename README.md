@@ -13,17 +13,20 @@
 > 备选：Fly.io（https://fly.io/signup）、Railway（https://railway.app）。
 > 这两家要绑卡/充值，且按量计费；**要 0 元方案就用 Render 免费版**。
 
-**注册完之后的五步：**
+**本仓库已推好，代码就在这里：** https://github.com/sakazi168/starhold-server
+
+**上线五步：**
 
 ```bash
-# 1) 在 GitHub 新建一个空仓库（不要勾 README/LICENSE/.gitignore），例如 starhold-server
-# 2) 把本目录推上去（在仓库根目录执行）：
-git remote add origin https://github.com/<你的GitHub用户名>/starhold-server.git
-git push -u origin main
-# 3) 打开 https://dashboard.render.com → New → Blueprint
-# 4) 选刚才那个仓库 → Render 自动识别根目录的 render.yaml → Apply
+# 1) 代码已经推好了（跳过建仓库/推送这两步）
+# 2) 直接点这个一键部署链接，仓库已自动填好：
+#    https://render.com/deploy?repo=https://github.com/sakazi168/starhold-server
+# 3) 首次会要求安装 Render 的 GitHub App —— 只勾 starhold-server 这一个仓库 → Install
+# 4) 回到 Blueprint 页面 → Apply → 确认服务名 starhold-online-2v2
 # 5) 等 2~3 分钟构建完成，拿到 https://starhold-online-2v2.onrender.com
 ```
+
+> 手动路线：https://dashboard.render.com → New → Blueprint → 选 starhold-server → Apply。
 
 部署完在游戏大厅的「联机服务器地址」里填 **`starhold-online-2v2.onrender.com`**（不要带 `https://`，
 客户端会自动补 `wss://` 并追加 `/ws`）。
