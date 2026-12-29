@@ -2430,6 +2430,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
       if (appView === "invite") {
         $("setupScreen").innerHTML = `<section class="panel setup-hero"><h2>收到对局邀请</h2><p>房间码 <span class="gold">${online.invitedCode}</span></p></section>
           <section class="panel stack"><div class="notice">接受后将连接服务器并进入该房间；房间已开始时只能按房主设置观战。</div>
+          <label class="field"><span>你的昵称</span><input id="inviteName" maxlength="16" placeholder="输入昵称" value="${esc(online.name)}"></label>
           <div class="button-row"><button class="primary" data-action="accept-invite">接受邀请并加入</button><button data-action="spectate-invite">进入观战</button><button data-action="menu-online">返回大厅</button></div></section>`;
         return;
       }
@@ -3541,7 +3542,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
       try {
         if (typeof active.selectionStart === "number") { snapshot.start = active.selectionStart; snapshot.end = active.selectionEnd; }
       } catch {}
-      if (active.id === "playerName") setPlayerName(active.value);
+      if (active.id === "playerName" || active.id === "inviteName") setPlayerName(active.value);
       else if (active.id === "roomName") online.form.roomName = active.value.slice(0, 24);
       else if (active.id === "joinCode") online.form.joinCode = active.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
       else if (active.id === "friendCode") online.form.friendCode = active.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -3643,8 +3644,12 @@ body.landscape .modal-card.wide { max-width: 82vw; }
         if (online.room) leaveOnline("menu");
         else { appView = "menu"; gameMode = "local"; setup.online = false; render(); }
       }
-      if (action === "accept-invite") sendOnline({ type: "joinRoom", code: online.invitedCode });
-      if (action === "spectate-invite") sendOnline({ type: "spectateRoom", code: online.invitedCode });
+      if (action === "accept-invite" || action === "spectate-invite") {
+        // 邀请页也有昵称输入框：接受前先提交昵称，避免只能用"玩家xxxx"这类自动名进房
+        const nameInput = document.getElementById("inviteName");
+        if (nameInput) setPlayerName(nameInput.value);
+        sendOnline({ type: action === "accept-invite" ? "joinRoom" : "spectateRoom", code: online.invitedCode });
+      }
       if (action === "refresh-rooms") sendOnline({ type: "listRooms" });
       if (action === "toggle-public") { online.form.isPublic = !online.form.isPublic; render(); }
       if (action === "toggle-spectators") { online.form.allowSpectators = !online.form.allowSpectators; render(); }
@@ -3894,7 +3899,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
       if (event.target.id === "friendCode") online.form.friendCode = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
       if (event.target.id === "roomTimeout") online.form.roomTimeout = Number(event.target.value) || event.target.value;
       // 昵称必须按输入即时记录：大厅每次重绘都会重建输入框，否则刚输入的名字会被冲掉。
-      if (event.target.id === "playerName") setPlayerName(event.target.value);
+      if (event.target.id === "playerName" || event.target.id === "inviteName") setPlayerName(event.target.value);
     });
     document.addEventListener("change", event => {
       if (event.target.id === "attackTarget" && viewState.modal) viewState.modal.target = event.target.value;
@@ -3931,7 +3936,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
         connectOnline();
         render();
       }
-      if (event.target.id === "playerName") setPlayerName(event.target.value);
+      if (event.target.id === "playerName" || event.target.id === "inviteName") setPlayerName(event.target.value);
       if (event.target.id === "roomFilter") { online.filter = event.target.value; render(); }
     });
 
