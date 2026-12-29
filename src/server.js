@@ -17,7 +17,13 @@ const { RoomManager } = require("./rooms.js");
 const { createStore } = require("./store.js");
 
 const PORT = Number(process.env.PORT || 8787);
-const HOST = process.env.HOST || "0.0.0.0";
+/* 托管平台常把 HOST 设成 "[::]"（带方括号的 IPv6 未指定地址）。
+   Node 的 listen(port, host) 会把它交给 getaddrinfo，遇到方括号直接 ENOTFOUND 抛错，
+   服务会在启动瞬间崩溃 —— 平台看到"部署成功"却连不上，健康检查必然失败。
+   这里统一规范化：去掉方括号；"::" / "0.0.0.0" / 空 视为"监听所有网卡"（不传 host，走双栈）。 */
+const RAW_HOST = String(process.env.HOST || "0.0.0.0").trim();
+const HOST = RAW_HOST.replace(/^\[/, "").replace(/\]$/, "");
+const LISTEN_ALL = !HOST || HOST === "::" || HOST === "0.0.0.0" || HOST === "*";
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, "..", "data"));
 const WEB_DIR = path.resolve(process.env.WEB_DIR || path.join(__dirname, "..", "web"));
 
@@ -220,9 +226,21 @@ function handleMessage(player, message) {
   }
 }
 
-server.listen(PORT, HOST, () => {
-  console.log(`[星垒] 联机 2v2 服务端已启动：http://${HOST}:${PORT}  （WebSocket: ws://${HOST}:${PORT}/ws，战绩模式：${store.kind}）`);
+/* 统一的监听入口：HOST 规范化后，"所有网卡"走不传 host 的双栈绑定，
+   否则指定 host。 */
+function listenOn(target, port, label) {
+  const ready = () => {
+    console.log(`[星垒] ${label} http://${LISTEN_ALL ? "0.0.0.0/::" : HOST}:${port}  （WebSocket: ws://…:${port}/ws，战绩模式：${store.kind}）`);
+  };
+  if (LISTEN_ALL) target.listen(port, ready);
+  else target.listen(port, HOST, ready);
+}
+
+server.on("error", error => {
+  console.error(`[星垒] 主服务出错：${error && error.message}`);
 });
+
+listenOn(server, PORT, "联机 2v2 服务端已启动");
 
 /* 端口兜底：托管平台注入的 PORT 与它实际探测的目标端口可能不一致
    （例如 Dockerfile 的 EXPOSE 8787 与平台默认目标端口 8080 不匹配），
@@ -235,9 +253,7 @@ for (const extraPort of [8787, 8080]) {
   extra.on("error", error => {
     if (!error || error.code !== "EADDRINUSE") console.warn(`[网络] 端口 ${extraPort} 监听失败：${error && error.message}`);
   });
-  extra.listen(extraPort, HOST, () => {
-    console.log(`[网络] 额外监听 http://${HOST}:${extraPort}（兼容不同平台的探测端口）`);
-  });
+  listenOn(extra, extraPort, "[网络] 额外监听（兼容不同平台的探测端口）");
 }
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
