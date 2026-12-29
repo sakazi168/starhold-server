@@ -90,8 +90,10 @@ function serveStatic(req, res) {
 }
 
 function handleRequest(req, res) {
-  if (req.url === "/favicon.ico") { res.writeHead(204); return res.end(); }
-  if (req.url === "/healthz") {
+  // 取规范化路径：去掉查询串与结尾斜杠，避免平台用 /healthz/ 或 /healthz?x=1 探测时落到静态页分支
+  const reqPath = String(req.url || "").split("?")[0].replace(/\/+$/, "") || "/";
+  if (reqPath === "/favicon.ico") { res.writeHead(204); return res.end(); }
+  if (reqPath === "/healthz") {
     res.writeHead(200, {
       "content-type": "application/json",
       "access-control-allow-origin": "*",
