@@ -33,7 +33,16 @@ AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
 git remote remove origin 2>/dev/null || true
 git remote add origin "https://github.com/$OWNER/$REPO_NAME.git"
 BR=$(git rev-parse --abbrev-ref HEAD)
-git -c http.extraHeader="Authorization: Basic $AUTH" push -u origin "$BR:main"
+
+# 推送：强制 HTTP/1.1（HTTP/2 偶发 framing 错误）+ 失败自动重试
+for i in 1 2 3 4 5; do
+  if git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 \
+         -c http.lowSpeedLimit=0 -c http.lowSpeedTime=999999 \
+         -c "http.extraHeader=Authorization: Basic $AUTH" push -u origin "$BR:main"; then
+    break
+  fi
+  echo "推送失败，第 $i 次重试……"; sleep 5
+done
 
 echo
 echo "✅ 推送完成：https://github.com/$OWNER/$REPO_NAME"
