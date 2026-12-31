@@ -438,4 +438,6 @@ function run() {
   console.log("全部场景与基线一致，引擎行为未变。");
 }
 
-run();
+if (require.main === module) run();
+
+module.exports = { runScenario, SCENARIOS, nextIntent, mulberry32 };

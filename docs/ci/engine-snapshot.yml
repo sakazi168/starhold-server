@@ -1,0 +1,36 @@
+# GitHub Actions · 引擎快照与漂移校验
+
+把本文件放到仓库的 `.github/workflows/engine-snapshot.yml` 即可启用。
+
+> 说明：当前用于推送的 GitHub PAT 只有 `public_repo` 权限，没有 `workflow` 权限，
+> GitHub 会拒绝创建/更新 `.github/workflows/` 下的文件（remote rejected）。
+> 因此工作流模板暂存在 `docs/ci/`，等拿到带 `workflow` scope 的令牌再放入即可。
+>
+> 无论是否启用 GitHub Actions，**部署链路本身已经被同一套校验卡住**：
+> Railway / Render / Docker 的构建步骤都会先跑 `npm run verify`
+> （引擎漂移校验 + 9 个场景的行为快照测试），不通过就不会发布新版本。
+
+```yaml
+name: engine-snapshot
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  engine-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 安装依赖
+        run: npm install --omit=dev
+      - name: 引擎漂移校验（src/engine.js ↔ web/index.html）
+        run: npm run check:drift
+      - name: 引擎行为快照测试
+        run: npm test
+```

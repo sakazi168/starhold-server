@@ -63,70 +63,70 @@ const LocalEngine = (() => {
        */
       const CHARACTER_ABILITIES = Object.freeze({
         "今在": Object.freeze([
-          { id: "jin-fragrance", tier: 0, name: "异香", trigger: "onAttack",
+          { id: "jin-fragrance", tier: 0, name: "异香", triggers: ["onAttack"],
             text: "基础行动攻击时赋予受击单位【异香】：该单位执行攻击行动后，每层扣除 1 HP；从获得起经过两个整轮后重置层数。",
             params: { fragrancePerAttack: 1, resetAfterRounds: 2 } },
-          { id: "jin-shield-fragrance", tier: 1, name: "持盾异香", trigger: "onFragranceTrigger",
+          { id: "jin-shield-fragrance", tier: 1, name: "持盾异香", triggers: ["onStatus"],
             text: "持盾单位受到【异香】扣血时，每层额外 +1。",
             params: { extraHpPerStack: 1 } },
-          { id: "jin-debuff-spread", tier: 2, name: "debuff 扩散", trigger: "onDebuffGained",
+          { id: "jin-debuff-spread", tier: 2, name: "debuff 扩散", triggers: ["onDebuff"],
             text: "敌方每获得 1 层其他 debuff，额外获得 1 层【异香】；【异香】本身不触发。",
             params: { fragrancePerDebuffStack: 1 } },
-          { id: "jin-double-strike", tier: 3, name: "二连攻击", trigger: "onAttack",
+          { id: "jin-double-strike", tier: 3, name: "二连攻击", triggers: ["onAttack", "onStatus"],
             text: "所有攻击改为 50% 倍率二连攻；每击均结算，第一击击杀后不再结算第二击；【异香】重置时兵力 +10。",
             params: { rate: .5, hits: 2, troopsOnFragranceReset: 10 } },
-          { id: "jin-fragrance-settle", tier: 4, name: "异香结算", trigger: "onFragranceReset",
+          { id: "jin-fragrance-settle", tier: 4, name: "异香结算", triggers: ["onStatus"],
             text: "【异香】重置时按重置层数结算一次等量 HP 扣减；攻击消耗兵力 -5。",
             params: { attackTroopDiscount: 5, settleOnReset: true } }
         ]),
         "奏": Object.freeze([
-          { id: "zou-refresh", tier: 0, name: "七攻刷新", trigger: "onAttack",
+          { id: "zou-refresh", tier: 0, name: "七攻刷新", triggers: ["onAttack"],
             text: "攻击行动七次后刷新自身状态：清除自身全部 buff、debuff 及专属名称状态，其余数值、护盾、计数和永久减耗保留。",
             params: { refreshAfterAttacks: 7 } },
-          { id: "zou-yinshi", tier: 1, name: "音无绝弦之时", trigger: "onDraw",
+          { id: "zou-yinshi", tier: 1, name: "音无绝弦之时", triggers: ["onDraw", "onAttack"],
             text: "主动抽卡行动获得【音时】；攻击行动消耗 1 层【音时】并获得 1 层【奏音】。每层【音时】受伤 -5%；每层【奏音】双攻 +1，【奏音】属于 buff。",
             params: { yinshiPerDraw: 1, yinshiPerAttack: 1, zouyinPerAttack: 1 } },
-          { id: "zou-supply", tier: 2, name: "攻击补给", trigger: "onAttack",
+          { id: "zou-supply", tier: 2, name: "攻击补给", triggers: ["onAttack"],
             text: "持有【音时】时攻击消耗兵力 -5；每消耗 1 层【音时】获得 1 点计数，每满 3 点消除计数并获得一张不占卡槽上限的攻击行动卡。",
             params: { attackTroopDiscount: 5, counterThreshold: 3 } },
-          { id: "zou-echo", tier: 3, name: "音时回响", trigger: "onTalentRefresh",
+          { id: "zou-echo", tier: 3, name: "音时回响", triggers: ["onTalent"],
             text: "触发天赋时，【音时】+5。",
             params: { yinshiOnRefresh: 5 } },
-          { id: "zou-lowcost", tier: 4, name: "低耗演奏", trigger: "onTalentRefresh",
+          { id: "zou-lowcost", tier: 4, name: "低耗演奏", triggers: ["onTalent"],
             text: "触发天赋后，所有 cost 消耗 -1，至多两层；永久生效且不视为 buff。",
             params: { costDiscountPerStack: 1, costDiscountMax: 2 } }
         ]),
         "植物": Object.freeze([
-          { id: "plant-magic", tier: 0, name: "法术转化", trigger: "onAttack",
+          { id: "plant-magic", tier: 0, name: "法术转化", triggers: [],
             text: "攻击伤害转变为法伤，使用 sp 与目标 s.def 结算。",
             params: { magicAttack: true } },
-          { id: "plant-lifesteal", tier: 1, name: "法术汲取", trigger: "onDamageDealt",
+          { id: "plant-lifesteal", tier: 1, name: "法术汲取", triggers: ["onDamageDealt"],
             text: "法伤 +25%，获得 40% 吸血；吸血按护盾抵扣后的实际 HP 伤害四舍五入。",
             params: { magicBonus: .25, lifesteal: .4 } },
-          { id: "plant-shield", tier: 2, name: "生机护盾", trigger: "onHeal",
+          { id: "plant-shield", tier: 2, name: "生机护盾", triggers: ["onHeal", "onAttack"],
             text: "实际回复量每累计满 10 HP，获得 10 盾；持有护盾攻击后敌方 s.def -2 个百分点，至多累计降低 10 个百分点，永久生效。",
             params: { healPerShield: 10, shieldAmount: 10, sdefCutPerHit: .02, sdefCutMax: .1 } },
-          { id: "plant-inherit", tier: 3, name: "cost 继承", trigger: "onTurnEnd",
+          { id: "plant-inherit", tier: 3, name: "cost 继承", triggers: ["onTurnEnd"],
             text: "每轮结束时保留 50% cost（四舍五入），下轮在基础 cost 上额外继承；若保留值大于 10，则 sp 永久 +1。",
             params: { costRetainRatio: .5, spBonusThreshold: 10 } },
-          { id: "plant-mimic", tier: 4, name: "拟态", trigger: "onAttack",
+          { id: "plant-mimic", tier: 4, name: "拟态", triggers: ["onAttack", "onTurnEnd"],
             text: "攻击时生成召唤物【拟态】（HP3），至多三只；每只拟态在轮末使植物 HP +3，并按攻击前已有数量各提供 5% 法伤加成。拟态可被攻击，HP 归零后移除。",
             params: { maxSummons: 3, summonHp: 3, summonHealPerTurn: 3, magicBonusPerSummon: .05 } }
         ]),
         "重剑": Object.freeze([
-          { id: "heavy-talent", tier: 0, name: "回合初天赋", trigger: "onTurnStart",
+          { id: "heavy-talent", tier: 0, name: "回合初天赋", triggers: ["onTalent"],
             text: "每轮开始可选择扣除 6% MHP，获得双攻 +7，持续至本轮结束；扣血可致死。额4解锁后扣血减半。",
             params: { roundStartTalent: true, hpCostRatio: .06, doubleAttack: 7 } },
-          { id: "heavy-pierce", tier: 1, name: "破防换卡", trigger: "onAttack",
+          { id: "heavy-pierce", tier: 1, name: "破防换卡", triggers: [],
             text: "换取攻击行动卡 cost -1；自身攻击最多无视对方 30 个百分点的受伤减免。",
             params: { actionCostDiscount: 1, ignoreReductionCap: .3 } },
-          { id: "heavy-startcard", tier: 2, name: "回初攻击", trigger: "onTurnStart",
+          { id: "heavy-startcard", tier: 2, name: "回初攻击", triggers: ["onTurnStart"],
             text: "解锁后，回合初获得一张攻击行动卡（占用卡槽，已满时无法获得）；触发天赋时双攻额外 +1，持续至本轮结束。",
             params: { startAttackCard: true, talentDoubleAttackBonus: 1 } },
-          { id: "heavy-kill", tier: 3, name: "击杀返还", trigger: "onKill",
+          { id: "heavy-kill", tier: 3, name: "击杀返还", triggers: ["onKill"],
             text: "击杀任意敌方单位时返还 3 cost 及 5 兵力，并永久获得伤害 +5%，可叠加。",
             params: { costOnKill: 3, troopsOnKill: 5, damagePerKill: .05 } },
-          { id: "heavy-halve", tier: 4, name: "扣血减半", trigger: "onTurnStart",
+          { id: "heavy-halve", tier: 4, name: "扣血减半", triggers: [],
             text: "天赋扣血由 6% MHP 减半为 3% MHP。",
             params: { hpCostRatioHalved: .03 } }
         ])
@@ -178,6 +178,214 @@ const LocalEngine = (() => {
         const value = params[key];
         return value === undefined ? fallback : value;
       }
+
+      /* ================= L3 触发点层 =================
+       * 引擎主干只在下列触发点分派能力；能力表里的 triggers 决定某条能力挂在哪些点。
+       * 加新角色 = 加能力表条目 + 在 ABILITY_EFFECTS 注册实现，引擎主干不再按角色分支。
+       */
+      const TRIGGERS = Object.freeze({
+        ON_ATTACK: "onAttack",             // 攻击行动（pre=行动开始 / hit=每击开始 / afterHit=每击结束 / post=行动结束）
+        ON_DAMAGE_DEALT: "onDamageDealt",  // 造成伤害后
+        ON_HEAL: "onHeal",                 // 回复后
+        ON_TURN_START: "onTurnStart",       // 大回合初
+        ON_TURN_END: "onTurnEnd",           // 大回合末
+        ON_KILL: "onKill",                 // 击杀敌方单位时
+        ON_DRAW: "onDraw",                 // 抽卡时
+        ON_TALENT: "onTalent",              // 角色天赋发动（phase: activate / refresh）
+        ON_DEBUFF: "onDebuff",              // 敌方获得 debuff 时
+        ON_STATUS: "onStatus"              // 状态结算时（phase: tick=扣血 / reset=重置）
+      });
+
+      /* 能力实现注册表：ability.id → (state, unit, ability, ctx) => void
+       * ctx 由触发点决定含义；纯数值型能力（只改倍率/消耗）无需注册实现，
+       * 直接用 abilityParam(unit, tier, key) 读取即可。 */
+      const ABILITY_EFFECTS = Object.create(null);
+
+      /* 找出拥有指定能力的敌方角色（用于状态来源与击杀归属，不再按角色名硬编码） */
+      function findEnemyWithAbility(state, unit, abilityId) {
+        return enemyUnits(state, unit).find(candidate => !candidate.isSummon &&
+          (CHARACTER_ABILITIES[candidate.char] || []).some(ability => ability.id === abilityId));
+      }
+      /* 分派：按触发点执行某角色当前生效的能力（额能力需已解锁）
+       * 多个能力在同一触发点协作时，能力实现可把日志放进 ctx.deferredLogs，
+       * 由分派器在本触发点结束时统一输出，以保证日志先后顺序稳定。 */
+      function runAbilities(state, unit, trigger, ctx = {}) {
+        if (!unit) return;
+        const list = CHARACTER_ABILITIES[unit.char] || [];
+        for (const ability of list) {
+          if (!(ability.triggers || []).includes(trigger)) continue;
+          if (ability.tier > 0 && !(unit.unlocked || [])[ability.tier - 1]) continue;
+          const handler = ABILITY_EFFECTS[ability.id];
+          if (handler) handler(state, unit, ability, ctx);
+        }
+        if (ctx.deferredLogs && ctx.deferredLogs.length) {
+          for (const text of ctx.deferredLogs) addLog(state, text);
+          ctx.deferredLogs.length = 0;
+        }
+      }
+
+      /* ---------- 能力实现 ---------- */
+      /* 今在 · 异香：基础攻击给受击单位挂【异香】 */
+      ABILITY_EFFECTS["jin-fragrance"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "hit" || !ctx.basicAction) return;
+        const per = ability.params.fragrancePerAttack;
+        addStatus(state, ctx.defender, "fragrance", per, { sourceUnitId: unit.id });
+        addLog(state, `${playerLabel(unit)} 天赋：${ctx.defender.isSummon ? `拟态 #${ctx.defender.id}` : playerLabel(ctx.defender)} 异香 +${per}`);
+      };
+      /* 今在 · 持盾异香：持盾目标每层额外多掉 1 HP */
+      ABILITY_EFFECTS["jin-shield-fragrance"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "tick" || !ctx.target) return;
+        if (!(ctx.target.shield > 0)) return;
+        ctx.extraHp = (ctx.extraHp || 0) + ability.params.extraHpPerStack * ctx.stacks;
+      };
+      /* 今在 · debuff 扩散：敌方每获得 1 层其他 debuff 就额外叠 1 层异香 */
+      ABILITY_EFFECTS["jin-debuff-spread"] = (state, unit, ability, ctx) => {
+        const per = ability.params.fragrancePerDebuffStack;
+        addStatus(state, ctx.target, "fragrance", ctx.gained * per, { sourceUnitId: unit.id });
+        addLog(state, `${playerLabel(unit)} 额2触发：${playerLabel(ctx.target)} 异香 +${ctx.gained * per}`);
+      };
+      /* 今在 · 二连攻击：异香重置时回补兵力 */
+      ABILITY_EFFECTS["jin-double-strike"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "reset") return;
+        const troops = ability.params.troopsOnFragranceReset;
+        unit.troops += troops;
+        addLog(state, `${playerLabel(unit)} 额3：兵力 +${troops}`);
+      };
+      /* 今在 · 异香结算：异香重置时按层数结算一次等量 HP 扣减 */
+      ABILITY_EFFECTS["jin-fragrance-settle"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "reset") return;
+        hpLoss(state, ctx.target, ctx.stacks * statusParam("fragrance", "hpPerStack", 1), `${unit.char} 额4异香重置`, unit);
+      };
+
+      /* 奏 · 音无绝弦之时：抽卡得【音时】；攻击消耗 1 层【音时】换 1 层【奏音】 */
+      ABILITY_EFFECTS["zou-yinshi"] = (state, unit, ability, ctx) => {
+        if (ctx.phase === "draw") {
+          addStatus(state, unit, "yinshi", ability.params.yinshiPerDraw);
+          addLog(state, `${playerLabel(unit)} 抽卡行动：音时 +${ability.params.yinshiPerDraw}`);
+          return;
+        }
+        if (ctx.phase !== "pre" || !getStatus(unit, "yinshi")) return;
+        removeStatus(unit, "yinshi", ability.params.yinshiPerAttack);
+        addStatus(state, unit, "zouyin", ability.params.zouyinPerAttack);
+        ctx.consumedYinshi = (ctx.consumedYinshi || 0) + ability.params.yinshiPerAttack;
+        /* 延后输出：让"攻击补给"的计数日志先于本条出现，保持与原实现一致的日志顺序 */
+        (ctx.deferredLogs = ctx.deferredLogs || []).push(`${playerLabel(unit)} 消耗 ${ability.params.yinshiPerAttack} 层音时，获得 1 层奏音`);
+      };
+      /* 奏 · 攻击补给：每消耗 1 层音时计 1 点，满 N 点换一张攻击行动卡
+       * 依赖顺序：音时消耗（额1）先于计数（额2），能力表按 tier 升序排列保证这一点。 */
+      ABILITY_EFFECTS["zou-supply"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "pre" || !ctx.consumedYinshi) return;
+        unit.yinshiCounter++;
+        if (unit.yinshiCounter >= ability.params.counterThreshold) {
+          unit.yinshiCounter -= ability.params.counterThreshold;
+          grantActionCard(state, unit, `${unit.char} 额2计数满 3`);
+        }
+      };
+      /* 奏 · 七攻刷新：攻击行动累计到 N 次后清空自身状态 */
+      ABILITY_EFFECTS["zou-refresh"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "post") return;
+        unit.attackCount++;
+        if (unit.attackCount < ability.params.refreshAfterAttacks) return;
+        unit.attackCount = 0; clearStatuses(unit);
+        addLog(state, `${playerLabel(unit)} 天赋：七次攻击行动完成，刷新自身全部状态`);
+        runAbilities(state, unit, TRIGGERS.ON_TALENT, { phase: "refresh" });
+      };
+      /* 奏 · 音时回响：天赋刷新后回补音时 */
+      ABILITY_EFFECTS["zou-echo"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "refresh") return;
+        addStatus(state, unit, "yinshi", ability.params.yinshiOnRefresh);
+        addLog(state, `${playerLabel(unit)} 额3：音时 +${ability.params.yinshiOnRefresh}`);
+      };
+      /* 奏 · 低耗演奏：天赋刷新后永久减耗（至多 N 层） */
+      ABILITY_EFFECTS["zou-lowcost"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "refresh") return;
+        if (unit.costDiscount >= ability.params.costDiscountMax) return;
+        unit.costDiscount += ability.params.costDiscountPerStack;
+        addLog(state, `${playerLabel(unit)} 额4：永久 cost 消耗 -1，当前 ${unit.costDiscount} 层`);
+      };
+
+      /* 植物 · 法术汲取：法伤吸血 */
+      ABILITY_EFFECTS["plant-lifesteal"] = (state, unit, ability, ctx) => {
+        if (!ctx.isAttack || !ctx.isMagic) return;
+        if (!(ctx.actualHpDamage > 0)) return;
+        heal(state, unit, Math.round(ctx.actualHpDamage * ability.params.lifesteal), `${unit.char} 额1吸血`);
+      };
+      /* 植物 · 生机护盾：回复累计换护盾；持盾攻击削敌方 s.def */
+      ABILITY_EFFECTS["plant-shield"] = (state, unit, ability, ctx) => {
+        if (ctx.phase === "heal") {
+          if (!(ctx.amount > 0)) return;
+          unit.healProgress += ctx.amount;
+          const triggers = Math.floor(unit.healProgress / ability.params.healPerShield);
+          if (triggers > 0) {
+            unit.healProgress -= triggers * ability.params.healPerShield;
+            gainShield(state, unit, triggers * ability.params.shieldAmount, `${unit.char} 额2累计回复`);
+          }
+          return;
+        }
+        if (ctx.phase !== "afterHit" || !ctx.hadShield || !ctx.defender || ctx.defender.isSummon) return;
+        const amount = Math.min(ability.params.sdefCutPerHit, ability.params.sdefCutMax - ctx.defender.sdefReduced);
+        if (amount > 0) {
+          ctx.defender.sdef = Math.max(0, ctx.defender.sdef - amount);
+          ctx.defender.sdefReduced += amount;
+          addLog(state, `${playerLabel(unit)} 额2：${playerLabel(ctx.defender)} s.def -${Math.round(amount * 100)} 个百分点`);
+        }
+      };
+      /* 植物 · cost 继承：回合末保留部分 cost，下轮继承 */
+      ABILITY_EFFECTS["plant-inherit"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "turnEnd" || !ctx.tasks) return;
+        ctx.tasks.push({ priority: 2, source: "character", actorId: unit.id, resolve: () => {
+          unit.retainedCost = Math.round(unit.cost * ability.params.costRetainRatio);
+          if (unit.retainedCost > ability.params.spBonusThreshold) {
+            unit.sp++;
+            addLog(state, `${playerLabel(unit)} 额3：保留 ${unit.retainedCost} cost 大于 ${ability.params.spBonusThreshold}，sp 永久 +1`);
+          } else addLog(state, `${playerLabel(unit)} 额3：下轮额外继承 ${unit.retainedCost} cost`);
+        } });
+      };
+      /* 植物 · 拟态：攻击时生成拟态；回合末每只拟态回血 */
+      ABILITY_EFFECTS["plant-mimic"] = (state, unit, ability, ctx) => {
+        if (ctx.phase === "hit") {
+          ctx.preMimicCount = unit.summons.length;
+          if (unit.summons.length >= ability.params.maxSummons) return;
+          const hp = ability.params.summonHp;
+          const summon = { id: state.nextSummonId++, ownerId: unit.id, isSummon: true, name: "拟态", hp, mhp: hp, shield: 0, statuses: [] };
+          unit.summons.push(summon);
+          addLog(state, `${playerLabel(unit)} 生成拟态 #${summon.id}（HP${hp}；本次法伤加成按攻击前 ${ctx.preMimicCount} 只计算）`);
+          return;
+        }
+        if (ctx.phase !== "turnEnd" || !ctx.tasks) return;
+        unit.summons.slice().forEach(summon => ctx.tasks.push({
+          priority: 2, source: "character", actorId: unit.id,
+          resolve: () => heal(state, unit, ability.params.summonHealPerTurn, `拟态 #${summon.id} 回末`)
+        }));
+      };
+
+      /* 重剑 · 回合初天赋：扣 MHP 换双攻 */
+      ABILITY_EFFECTS["heavy-talent"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "activate") return;
+        const halved = abilityParam(unit, 4, "hpCostRatioHalved", 0);
+        const ratio = halved > 0 ? halved : ability.params.hpCostRatio;
+        hpLoss(state, unit, Math.round(unit.mhp * ratio), `${unit.char} 天赋扣血`);
+        if (state.phase === "gameOver") return;
+        if (unit.alive !== false && unit.hp > 0) {
+          const doubleAttack = ability.params.doubleAttack + abilityParam(unit, 2, "talentDoubleAttackBonus", 0);
+          addStatus(state, unit, "heavyPower", doubleAttack);
+          addLog(state, `${playerLabel(unit)} 天赋：双攻 +${doubleAttack} 至本轮结束`);
+        }
+      };
+      /* 重剑 · 回初攻击：回合初白送一张攻击行动卡 */
+      ABILITY_EFFECTS["heavy-startcard"] = (state, unit, ability, ctx) => {
+        if (ctx.phase !== "turnStart") return;
+        if (getStatus(unit, "disaster")) addLog(state, `${playerLabel(unit)} 额2：因应灾未获得攻击行动卡`);
+        else if (unit.slots.length < unit.slotCap) { unit.slots.push("attack"); addLog(state, `${playerLabel(unit)} 额2：回合初获得攻击行动卡`); }
+        else addLog(state, `${playerLabel(unit)} 额2：卡槽已满，未获得攻击行动卡`);
+      };
+      /* 重剑 · 击杀返还 */
+      ABILITY_EFFECTS["heavy-kill"] = (state, unit, ability, ctx) => {
+        unit.cost += ability.params.costOnKill;
+        unit.troops += ability.params.troopsOnKill;
+        addStatus(state, unit, "slaughter");
+        addLog(state, `${playerLabel(unit)} 击杀${ctx.targetName}：cost +${ability.params.costOnKill}、兵力 +${ability.params.troopsOnKill}、伤害 +${Math.round(ability.params.damagePerKill * 100)}%`);
+      };
 
       const STATUS_DEFS = Object.freeze({
         boost: { name: "伤害加成", type: "增益", category: "伤害加成", expiry: "造成攻击伤害后消耗 1 层", source: "通用状态", trigger: "每层伤害 +10%", params: { damagePerStack: .1 } },
@@ -472,13 +680,12 @@ const LocalEngine = (() => {
         refreshStatus(status);
         if (kind !== "fragrance" && def?.type === "减益") {
           const owner = unitOwner(state, target);
-          const jin = enemyUnits(state, owner).find(unit => !unit.isSummon && unit.char === "今在" && unit.unlocked[1]);
+          const jin = findEnemyWithAbility(state, owner, "jin-debuff-spread");
           if (jin) {
             const gained = status.stacks - before;
-            const perStack = abilityParam(jin, 2, "fragrancePerDebuffStack", 0);
-            if (gained > 0 && perStack > 0) {
-              addStatus(state, target, "fragrance", gained * perStack, { sourceUnitId: jin.id });
-              addLog(state, `${playerLabel(jin)} 额2触发：${playerLabel(target)} 异香 +${gained * perStack}`);
+            if (gained > 0) {
+              /* 触发点 onDebuff：敌方获得 debuff 时的扩散类效果 */
+              runAbilities(state, jin, TRIGGERS.ON_DEBUFF, { target, gained });
             }
           }
         }
@@ -575,12 +782,9 @@ const LocalEngine = (() => {
         return { card, cardId: cardIdOf(card), source };
       }
       function grantKill(state, killer, targetName) {
-        const costOnKill = killer ? abilityParam(killer, 3, "costOnKill", 0) : 0;
-        if (!killer || costOnKill <= 0 || killer.alive === false) return;
-        const troopsOnKill = abilityParam(killer, 3, "troopsOnKill", 0);
-        const damagePerKill = abilityParam(killer, 3, "damagePerKill", 0);
-        killer.cost += costOnKill; killer.troops += troopsOnKill; addStatus(state, killer, "slaughter");
-        addLog(state, `${playerLabel(killer)} 击杀${targetName}：cost +${costOnKill}、兵力 +${troopsOnKill}、伤害 +${Math.round(damagePerKill * 100)}%`);
+        if (!killer || killer.alive === false) return;
+        /* 触发点 onKill：击杀返还等 */
+        runAbilities(state, killer, TRIGGERS.ON_KILL, { targetName });
       }
       function checkDefeat(state, unit, killer = null) {
         if (unit.hp > 0) return false;
@@ -619,15 +823,8 @@ const LocalEngine = (() => {
         const actual = Math.max(0, Math.min(amount, p.mhp - p.hp));
         p.hp += actual;
         addLog(state, `${source}：${playerLabel(p)} HP +${actual}`);
-        const healPerShield = abilityParam(p, 2, "healPerShield", 0);
-        if (healPerShield > 0 && actual > 0) {
-          p.healProgress += actual;
-          const triggers = Math.floor(p.healProgress / healPerShield);
-          if (triggers > 0) {
-            p.healProgress -= triggers * healPerShield;
-            gainShield(state, p, triggers * abilityParam(p, 2, "shieldAmount", 0), "植物 额2累计回复");
-          }
-        }
+        /* 触发点 onHeal：回复后的护盾等效果 */
+        runAbilities(state, p, TRIGGERS.ON_HEAL, { phase: "heal", amount: actual });
         return actual;
       }
       function gainShield(state, target, amount, source) {
@@ -693,10 +890,10 @@ const LocalEngine = (() => {
           addStatus(state, owner, "shatterPower");
           addLog(state, `${playerLabel(owner)} 碎铠受击：cost +1，永久伤害 +5%`);
         }
-        const lifesteal = options.attack && options.magic ? abilityParam(attacker, 1, "lifesteal", 0) : 0;
-        if (lifesteal > 0 && actualHpDamage > 0) {
-          heal(state, attacker, Math.round(actualHpDamage * lifesteal), "植物 额1吸血");
-        }
+        /* 触发点 onDamageDealt：造成伤害后的吸血等效果 */
+        runAbilities(state, attacker, TRIGGERS.ON_DAMAGE_DEALT, {
+          isAttack: !!options.attack, isMagic: !!options.magic, actualHpDamage
+        });
         const killed = defender.isSummon ? checkSummonDefeat(state, defender, attacker) : checkDefeat(state, defender, attacker);
         return { killed, damage, hpDamage };
       }
@@ -718,10 +915,12 @@ const LocalEngine = (() => {
       function triggerFragranceAfterAction(state, actor) {
         const status = getStatus(actor, "fragrance");
         if (!status || state.phase === "gameOver" || actor.alive === false) return;
-        const jin = getUnit(state, status.sourceUnitId) || enemyUnits(state, actor).find(unit => !unit.isSummon && unit.char === "今在");
+        const jin = getUnit(state, status.sourceUnitId) || findEnemyWithAbility(state, actor, "jin-fragrance");
+        /* 触发点 onStatus · tick：异香扣血（持盾加成由能力实现累加到 ctx.extraHp） */
+        const ctx = { kind: "fragrance", phase: "tick", target: actor, stacks: status.stacks, source: jin, extraHp: 0 };
+        runAbilities(state, jin, TRIGGERS.ON_STATUS, ctx);
         const hpPerStack = statusParam("fragrance", "hpPerStack", 1);
-        const shieldBonus = actor.shield > 0 ? abilityParam(jin, 1, "extraHpPerStack", 0) * status.stacks : 0;
-        hpLoss(state, actor, status.stacks * hpPerStack + shieldBonus, `异香 ${status.stacks} 层${shieldBonus ? "（持盾加成）" : ""}`, jin?.char === "今在" ? jin : null);
+        hpLoss(state, actor, status.stacks * hpPerStack + ctx.extraHp, `异香 ${status.stacks} 层${ctx.extraHp ? "（持盾加成）" : ""}`, jin || null);
       }
       function afterUnitAction(state, actor) {
         if (!actor || actor.alive === false || actor.hp <= 0 || state.phase === "gameOver") return;
@@ -738,20 +937,10 @@ const LocalEngine = (() => {
       }
       function performAttackAction(state, attacker, defender, basicAction, options = {}) {
         if (!attacker || !defender || attacker.alive === false || attacker.hp <= 0 || defender.hp <= 0) return false;
-        const yinshiPerAttack = abilityParam(attacker, 1, "yinshiPerAttack", 0);
-        if (yinshiPerAttack > 0 && getStatus(attacker, "yinshi")) {
-          removeStatus(attacker, "yinshi", yinshiPerAttack);
-          addStatus(state, attacker, "zouyin", abilityParam(attacker, 1, "zouyinPerAttack", 1));
-          const counterThreshold = abilityParam(attacker, 2, "counterThreshold", 0);
-          if (counterThreshold > 0) {
-            attacker.yinshiCounter++;
-            if (attacker.yinshiCounter >= counterThreshold) {
-              attacker.yinshiCounter -= counterThreshold;
-              grantActionCard(state, attacker, "奏 额2计数满 3");
-            }
-          }
-          addLog(state, `${playerLabel(attacker)} 消耗 1 层音时，获得 1 层奏音`);
-        }
+        /* 触发点 onAttack · pre：攻击行动开始（消耗型能力：音时→奏音、攻击补给计数） */
+        const ctx = { defender, basicAction, consumedYinshi: 0, preMimicCount: 0, deferredLogs: [] };
+        ctx.phase = "pre";
+        runAbilities(state, attacker, TRIGGERS.ON_ATTACK, ctx);
         if (getStatus(attacker, "multi")) addStatus(state, attacker, "flurry");
         const baseRate = options.baseRate === undefined ? 1 : options.baseRate;
         const jinRate = abilityParam(attacker, 3, "rate", 1);
@@ -763,42 +952,23 @@ const LocalEngine = (() => {
           ...Array.from({ length: followups }, () => baseRate * .1)
         ];
         for (const rate of hits) {
-          const fragrancePerAttack = abilityParam(attacker, 0, "fragrancePerAttack", 0);
-          if (basicAction && fragrancePerAttack > 0) {
-            addStatus(state, defender, "fragrance", fragrancePerAttack, { sourceUnitId: attacker.id });
-            addLog(state, `${playerLabel(attacker)} 天赋：${defender.isSummon ? `拟态 #${defender.id}` : playerLabel(defender)} 异香 +${fragrancePerAttack}`);
-          }
-          const maxSummons = abilityParam(attacker, 4, "maxSummons", 0);
-          const preMimicCount = maxSummons > 0 ? attacker.summons.length : 0;
-          if (maxSummons > 0 && attacker.summons.length < maxSummons) {
-            const summonHp = abilityParam(attacker, 4, "summonHp", 3);
-            const summon = { id: state.nextSummonId++, ownerId: attacker.id, isSummon: true, name: "拟态", hp: summonHp, mhp: summonHp, shield: 0, statuses: [] };
-            attacker.summons.push(summon);
-            addLog(state, `${playerLabel(attacker)} 生成拟态 #${summon.id}（HP3；本次法伤加成按攻击前 ${preMimicCount} 只计算）`);
-          }
+          /* 触发点 onAttack · hit：每一击开始（异香附加、拟态生成） */
+          ctx.phase = "hit";
+          ctx.preMimicCount = 0;
+          runAbilities(state, attacker, TRIGGERS.ON_ATTACK, ctx);
+          const preMimicCount = ctx.preMimicCount;
           const hadShield = attacker.shield > 0;
           const alive = dealAttackDamage(state, attacker, defender, { damageRate: rate, preMimicCount });
-          const sdefCutPerHit = abilityParam(attacker, 2, "sdefCutPerHit", 0);
-          if (sdefCutPerHit > 0 && hadShield && !defender.isSummon) {
-            const amount = Math.min(sdefCutPerHit, abilityParam(attacker, 2, "sdefCutMax", 0) - defender.sdefReduced);
-            if (amount > 0) { defender.sdef = Math.max(0, defender.sdef - amount); defender.sdefReduced += amount; addLog(state, `${playerLabel(attacker)} 额2：${playerLabel(defender)} s.def -${Math.round(amount * 100)} 个百分点`); }
-          }
+          /* 触发点 onAttack · afterHit：每一击结束（s.def 削减等） */
+          ctx.phase = "afterHit";
+          ctx.hadShield = hadShield;
+          runAbilities(state, attacker, TRIGGERS.ON_ATTACK, ctx);
           if (!alive || state.phase === "gameOver") break;
         }
-        const refreshAfterAttacks = abilityParam(attacker, 0, "refreshAfterAttacks", 0);
-        if (refreshAfterAttacks > 0 && state.phase !== "gameOver") {
-          attacker.attackCount++;
-          if (attacker.attackCount >= refreshAfterAttacks) {
-            attacker.attackCount = 0; clearStatuses(attacker);
-            addLog(state, `${playerLabel(attacker)} 天赋：七次攻击行动完成，刷新自身全部状态`);
-            const yinshiOnRefresh = abilityParam(attacker, 3, "yinshiOnRefresh", 0);
-            if (yinshiOnRefresh > 0) { addStatus(state, attacker, "yinshi", yinshiOnRefresh); addLog(state, `${playerLabel(attacker)} 额3：音时 +${yinshiOnRefresh}`); }
-            const discountMax = abilityParam(attacker, 4, "costDiscountMax", 0);
-            if (discountMax > 0 && attacker.costDiscount < discountMax) {
-              attacker.costDiscount += abilityParam(attacker, 4, "costDiscountPerStack", 1);
-              addLog(state, `${playerLabel(attacker)} 额4：永久 cost 消耗 -1，当前 ${attacker.costDiscount} 层`);
-            }
-          }
+        /* 触发点 onAttack · post：攻击行动结束（七攻刷新等） */
+        if (state.phase !== "gameOver") {
+          ctx.phase = "post";
+          runAbilities(state, attacker, TRIGGERS.ON_ATTACK, ctx);
         }
         triggerFragranceAfterAction(state, attacker);
       }
@@ -824,29 +994,19 @@ const LocalEngine = (() => {
           controllerIds.forEach(controllerId => drawForController(state, controllerId, "大回合初·每存活角色各抽 1 张"));
         }
         livingUnits(state).forEach(unit => {
-          if (abilityParam(unit, 2, "startAttackCard", false)) {
-            if (getStatus(unit, "disaster")) addLog(state, `${playerLabel(unit)} 额2：因应灾未获得攻击行动卡`);
-            else if (unit.slots.length < unit.slotCap) { unit.slots.push("attack"); addLog(state, `${playerLabel(unit)} 额2：回合初获得攻击行动卡`); }
-            else addLog(state, `${playerLabel(unit)} 额2：卡槽已满，未获得攻击行动卡`);
-          }
+          /* 触发点 onTurnStart · turnStart：回合初白送行动卡等 */
+          runAbilities(state, unit, TRIGGERS.ON_TURN_START, { phase: "turnStart" });
         });
         const order = speedOrder(state).filter(id => abilityParam(getUnit(state, id), 0, "roundStartTalent", false));
         if (order.length) { state.phase = "talentChoice"; state.talentChoice = { order, index: 0 }; addLog(state, "重剑按行动顺序选择是否触发回合初天赋"); }
         else decisionPhase(state);
       }
-      function chooseHeavyTalent(state, actor, activate) {
+      function chooseRoundStartTalent(state, actor, activate) {
         if (state.phase !== "talentChoice" || currentTalentPlayer(state) !== actor || !abilityParam(actor, 0, "roundStartTalent", false)) return false;
         if (activate) {
-          const halvedRatio = abilityParam(actor, 4, "hpCostRatioHalved", 0);
-          const hpCostRatio = halvedRatio > 0 ? halvedRatio : abilityParam(actor, 0, "hpCostRatio", 0);
-          const loss = Math.round(actor.mhp * hpCostRatio);
-          hpLoss(state, actor, loss, "重剑 天赋扣血");
+          /* 触发点 onTalent · activate：扣血换双攻 */
+          runAbilities(state, actor, TRIGGERS.ON_TALENT, { phase: "activate" });
           if (state.phase === "gameOver") return true;
-          if (actor.alive !== false && actor.hp > 0) {
-            const doubleAttack = abilityParam(actor, 0, "doubleAttack", 0) + abilityParam(actor, 2, "talentDoubleAttackBonus", 0);
-            addStatus(state, actor, "heavyPower", doubleAttack);
-            addLog(state, `${playerLabel(actor)} 天赋：双攻 +${doubleAttack} 至本轮结束`);
-          }
         } else addLog(state, `${playerLabel(actor)} 本轮不触发天赋`);
         state.talentChoice.index++;
         while (state.talentChoice.index < state.talentChoice.order.length) {
@@ -921,11 +1081,10 @@ const LocalEngine = (() => {
         const resetAfterRounds = abilityParam(sourceUnit, 0, "resetAfterRounds", 2);
         if (!status || state.round - status.acquiredRound < resetAfterRounds + (status.extraRounds || 0)) return;
         const stacks = status.stacks, sourceUnitId = status.sourceUnitId; removeStatus(unit, "fragrance");
-        const jin = sourceUnit || enemyUnits(state, unitOwner(state, unit)).find(candidate => !candidate.isSummon && candidate.char === "今在");
+        const jin = sourceUnit || findEnemyWithAbility(state, unitOwner(state, unit), "jin-fragrance");
         addLog(state, `${playerLabel(unit)} 异香经过两个整轮，重置 ${stacks} 层`);
-        const troopsOnReset = abilityParam(jin, 3, "troopsOnFragranceReset", 0);
-        if (troopsOnReset > 0) { jin.troops += troopsOnReset; addLog(state, `${playerLabel(jin)} 额3：兵力 +${troopsOnReset}`); }
-        if (abilityParam(jin, 4, "settleOnReset", false)) hpLoss(state, unit, stacks * statusParam("fragrance", "hpPerStack", 1), "今在 额4异香重置", jin);
+        /* 触发点 onStatus · reset：异香重置（兵力回补、等量扣血） */
+        runAbilities(state, jin, TRIGGERS.ON_STATUS, { kind: "fragrance", phase: "reset", target: unit, stacks });
       }
       function tickDurations(state) {
         allUnits(state).forEach(unit => {
@@ -940,15 +1099,8 @@ const LocalEngine = (() => {
       function endRound(state) {
         const tasks = [];
         livingUnits(state).forEach(unit => {
-          const costRetainRatio = abilityParam(unit, 3, "costRetainRatio", 0);
-          if (costRetainRatio > 0) tasks.push({ priority: 2, source: "character", actorId: unit.id, resolve: () => {
-            unit.retainedCost = Math.round(unit.cost * costRetainRatio);
-            const spBonusThreshold = abilityParam(unit, 3, "spBonusThreshold", 0);
-            if (unit.retainedCost > spBonusThreshold) { unit.sp++; addLog(state, `${playerLabel(unit)} 额3：保留 ${unit.retainedCost} cost 大于 ${spBonusThreshold}，sp 永久 +1`); }
-            else addLog(state, `${playerLabel(unit)} 额3：下轮额外继承 ${unit.retainedCost} cost`);
-          } });
-          const summonHealPerTurn = abilityParam(unit, 4, "summonHealPerTurn", 0);
-          if (summonHealPerTurn > 0) unit.summons.slice().forEach(summon => tasks.push({ priority: 2, source: "character", actorId: unit.id, resolve: () => heal(state, unit, summonHealPerTurn, `拟态 #${summon.id} 回末`) }));
+          /* 触发点 onTurnEnd · turnEnd：回合末的 cost 继承、拟态回血等 */
+          runAbilities(state, unit, TRIGGERS.ON_TURN_END, { phase: "turnEnd", tasks });
         });
         allUnits(state).forEach(unit => {
           const owner = unitOwner(state, unit);
@@ -1271,7 +1423,7 @@ const LocalEngine = (() => {
         }
         if (state.phase === "talentChoice") {
           if (type !== "heavyTalent") return { ok: false, error: "当前只能选择是否发动重剑天赋" };
-          chooseHeavyTalent(state, actor, !!intent.activate); return { ok: true };
+          chooseRoundStartTalent(state, actor, !!intent.activate); return { ok: true };
         }
         if (state.phase === "troopAllocation") {
           if (type !== "troopJoin" && type !== "troopSkip") return { ok: false, error: "当前只能进行兵力分配" };
@@ -1350,8 +1502,8 @@ const LocalEngine = (() => {
             if (actionId === "draw") {
               if (isTeamState(state)) drawForController(state, controllerIdOf(actor), "行动卡【抽卡】·每存活角色各抽 1 张");
               else drawCards(state, actor, 1, "行动卡【抽卡】");
-              const yinshiPerDraw = abilityParam(actor, 1, "yinshiPerDraw", 0);
-              if (yinshiPerDraw > 0) { addStatus(state, actor, "yinshi", yinshiPerDraw); addLog(state, `${playerLabel(actor)} 抽卡行动：音时 +${yinshiPerDraw}`); }
+              /* 触发点 onDraw · draw：抽卡获得的音时等 */
+              runAbilities(state, actor, TRIGGERS.ON_DRAW, { phase: "draw" });
             }
           });
           return { ok: true, notice: defenseAlreadyActive ? "防御已生效，无法叠加" : undefined };

@@ -4,10 +4,13 @@ WORKDIR /app
 # 只装生产依赖；ws 已随包附带，这里仍按标准流程装一次以兼容后续改动
 COPY package*.json ./
 RUN npm install --omit=dev --no-audit --no-fund
+# 构建期卡口：引擎漂移校验 + 9 个场景的行为快照测试，不通过则不发布镜像
+RUN npm run verify
 
 COPY src ./src
 COPY scripts ./scripts
 COPY web ./web
+COPY test ./test
 
 # 战绩目录（托管平台请挂持久盘到该路径，否则重建会丢历史）
 RUN mkdir -p /app/data && chmod 777 /app/data

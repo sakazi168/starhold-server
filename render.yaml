@@ -12,7 +12,8 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm install --omit=dev --no-audit --no-fund
+    # 构建阶段先跑引擎漂移校验 + 行为快照测试，不通过就不会发布
+    buildCommand: npm install --omit=dev --no-audit --no-fund && npm run verify
     startCommand: node src/server.js
     healthCheckPath: /healthz
     autoDeploy: true
