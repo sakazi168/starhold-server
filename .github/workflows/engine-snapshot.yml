@@ -1,0 +1,22 @@
+name: engine-snapshot
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  engine-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 安装依赖
+        run: npm install --omit=dev
+      - name: 引擎漂移校验（src/engine.js ↔ web/index.html）
+        run: npm run check:drift
+      - name: 引擎行为快照测试
+        run: npm test

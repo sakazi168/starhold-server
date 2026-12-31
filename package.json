@@ -7,8 +7,10 @@
   "scripts": {
     "sync": "node scripts/sync-client.js",
     "build:engine": "node scripts/extract-engine.js",
+    "check:drift": "node scripts/check-engine-drift.js",
     "start": "node src/server.js",
-    "test": "node test/engine.test.js"
+    "test": "node test/engine.test.js",
+    "verify": "npm run check:drift && npm test"
   },
   "engines": {
     "node": ">=22.5"

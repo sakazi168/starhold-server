@@ -23,6 +23,8 @@ function extract(source) {
   return body;
 }
 
+module.exports = { extract };
+
 function main() {
   const target = process.argv[2] || path.resolve(__dirname, "../../attachments/90c44886c3b1c19e/index.html");
   const out = path.resolve(__dirname, "../src/engine.js");
@@ -40,4 +42,4 @@ function main() {
   console.log("已生成 " + out + "（" + lines + " 行，取自 " + path.basename(target) + "）");
 }
 
-main();
+if (require.main === module) main();
