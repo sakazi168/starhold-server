@@ -147,7 +147,11 @@ server/
 ├─ scripts/
 │  ├─ extract-engine.js   # 从 index.html 抽取 LocalEngine → src/engine.js（防漂移）
 │  ├─ sync-client.js      # 把 index.html 同步到 web/ 并重抽引擎
+│  ├─ check-engine-drift.js # 逐字节校验 src/engine.js ↔ web/index.html 内嵌引擎一致
 │  └─ patch-*.py          # 客户端 / 服务端的历史补丁脚本（留档）
+├─ test/
+│  ├─ engine.test.js      # 引擎行为快照测试（9 场景 + 20 条能力分支覆盖度断言）
+│  └─ baseline/           # 行为基线（改引擎前必须先跑 --update 确认是有意变更）
 ├─ deploy/                # 一键部署模板
 │  ├─ render.yaml         # Render Blueprint
 │  ├─ fly.toml            # Fly.io
@@ -171,6 +175,27 @@ server/
 node scripts/sync-client.js
 # 会把 ../attachments/<id>/index.html 复制到 web/ 并重新抽取引擎
 ```
+
+### 角色属性体系：四层结构（数据驱动）
+
+| 层 | 落点 | 说明 |
+| --- | --- | --- |
+| L1 数值层 | `CHARACTER_STATS`、`RULES` | 角色基础属性 / 全局通用常量 |
+| L2 能力层 | `CHARACTER_ABILITIES` | 每角色 5 条能力 `{id, tier, name, text, triggers, params}`，**文案与参数同源** |
+| L3 触发点层 | `TRIGGERS`、`ABILITY_EFFECTS`、`runAbilities()` | 10 个触发点；引擎主干不再按角色分支 |
+| L4 文案层 | `CHARACTERS`（由能力表派生） | 界面 / 日志 / 提示语同源 |
+
+改数值、改文案、**加角色**都不需要改引擎主干。详见 `docs/character-system-refactor.md`。
+
+### 回归安全网
+
+```bash
+npm run verify   # 引擎漂移校验（src/engine.js ↔ web/index.html）+ 9 场景行为快照测试
+npm test         # 只跑行为快照测试
+```
+
+- 快照覆盖 9 个场景、3114 步，全部跑到 gameOver，并强制断言 **20 条角色能力分支全部被触发**。
+- **部署链路自带卡口**：Railway / Render / Docker 构建阶段都会先跑 `npm run verify`，不通过就不发布新版本。
 
 ## 5. 对外暴露（Nginx + TLS）
 
