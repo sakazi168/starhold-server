@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """新手指引 · 阶段回退用例：从对局退回主菜单后，引导应回退到该阶段的第 1 步。"""
 import json
+import os
 from playwright.sync_api import sync_playwright
 
-OUT = "/workspace/shots"
-URL = "http://127.0.0.1:8899/index.html"
+OUT = os.environ.get("COACH_SHOTS_DIR", "/workspace/shots")
+URL = os.environ.get("COACH_URL", "http://127.0.0.1:8899/index.html")
 report = {}
 
 def dismiss_modal(page):

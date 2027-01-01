@@ -150,7 +150,8 @@ server/
 │  ├─ check-engine-drift.js # 逐字节校验 src/engine.js ↔ web/index.html 内嵌引擎一致
 │  └─ patch-*.py          # 客户端 / 服务端的历史补丁脚本（留档）
 ├─ test/
-│  ├─ engine.test.js      # 引擎行为快照测试（9 场景 + 20 条能力分支覆盖度断言）
+│  ├─ engine.test.js      # 引擎行为快照测试（11 场景 + 21 条唯一证据覆盖度断言）
+│  ├─ ability-probe.test.js # 角色特色数值探针（32 条断言，逐条验证 20 条特色）
 │  └─ baseline/           # 行为基线（改引擎前必须先跑 --update 确认是有意变更）
 ├─ deploy/                # 一键部署模板
 │  ├─ render.yaml         # Render Blueprint

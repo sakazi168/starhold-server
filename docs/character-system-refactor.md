@@ -136,6 +136,7 @@ const CHARACTERS = Object.freeze({
 | --- | --- |
 | 引擎行为快照 | 9 个场景（5 个通用对局 + 4 个能力专项）**逐字段一致**，3114 步、0 无效动作、全部跑到 gameOver |
 | 能力覆盖度 | 20 条能力分支（4 角色 × 基础天赋 + 4 条额能力）**全部被触发**，覆盖度断言在测试里强制 |
+| （2026-01-01 补充） | 覆盖度断言已改为**唯一证据**正则，另加 32 条数值探针与 2 个专项场景，详见 `docs/ability-verification.md` |
 | 文案一致性 | 改造前后 `CHARACTERS` JSON **逐字节一致** |
 | 硬编码 | 引擎内 `char === "某角色"` 从 **32 处降到 0 处** |
 | 端到端 | `tests/test-online-2v2.py` 本地 + **公网** 双端完整对局通过（投影校验、共享手牌隐私、观战隔离全绿） |
@@ -147,7 +148,7 @@ const CHARACTERS = Object.freeze({
 - **新增 `scripts/check-engine-drift.js`**：逐字节校验 `src/engine.js` 与 `web/index.html` 内嵌引擎一致，
   防止"客户端改了一边、服务端还是另一边"。
 - **部署链路自带卡口**：Railway / Render / Docker 的构建阶段都会先跑
-  `npm run verify`（漂移校验 + 9 场景快照测试），**不通过就不会发布新版本**。
+  `npm run verify`（漂移校验 + 11 场景快照 + 21 条覆盖度 + 32 条数值探针），**不通过就不会发布新版本**。
 - `npm test` → `node test/engine.test.js`；`npm run verify` → 漂移校验 + 快照测试。
 - GitHub Actions 模板见 `docs/ci/engine-snapshot.yml`
   （当前 PAT 无 `workflow` scope，GitHub 拒绝创建该路径文件，故模板暂存 docs）。

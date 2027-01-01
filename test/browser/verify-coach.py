@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """实机验证「新手指引」：走完 菜单→选角→配卡→对局 全链路，截图留证。"""
 import json, os, subprocess, time
+import os
 from playwright.sync_api import sync_playwright
 
-OUT = "/workspace/shots"
-URL = "http://127.0.0.1:8899/index.html"
+OUT = os.environ.get("COACH_SHOTS_DIR", "/workspace/shots")
+URL = os.environ.get("COACH_URL", "http://127.0.0.1:8899/index.html")
 os.makedirs(OUT, exist_ok=True)
 
 def rects(page, sel_a, sel_b):

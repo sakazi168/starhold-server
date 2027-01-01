@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """新手指引 · 第二轮验证（修正版）：结算阶段、手机横屏、404 来源。"""
 import json, os
+import os
 from playwright.sync_api import sync_playwright
 
-OUT = "/workspace/shots"
-URL = "http://127.0.0.1:8899/index.html"
+OUT = os.environ.get("COACH_SHOTS_DIR", "/workspace/shots")
+URL = os.environ.get("COACH_URL", "http://127.0.0.1:8899/index.html")
 report = {}
 
 def dismiss_modal(page):
