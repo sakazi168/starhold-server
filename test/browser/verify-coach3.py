@@ -1,7 +1,8 @@
-# -*- coding: utf-8 -*-
-"""新手指引 · 阶段回退用例：从对局退回主菜单后，引导应回退到该阶段的第 1 步。"""
-import json
-import os
+"""新手指引 · 阶段回退用例：从对局退回主菜单后，引导应回退到该阶段的第 1 步。
+
+前置：同上，需要本地静态服务器（见 verify-coach.py 顶部说明）。
+"""
+import json, os
 from playwright.sync_api import sync_playwright
 
 OUT = os.environ.get("COACH_SHOTS_DIR", "/workspace/shots")

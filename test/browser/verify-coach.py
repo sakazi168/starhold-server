@@ -1,7 +1,10 @@
-# -*- coding: utf-8 -*-
-"""实机验证「新手指引」：走完 菜单→选角→配卡→对局 全链路，截图留证。"""
+"""实机验证「新手指引」：走完 菜单→选角→配卡→对局 全链路，截图留证。
+
+前置：本地起一个静态服务器指向客户端文件，例如
+  python3 -m http.server 8899 --bind 127.0.0.1 --directory <客户端目录>
+可用环境变量覆盖：COACH_URL（默认 http://127.0.0.1:8899/index.html）、COACH_SHOTS_DIR（默认 /workspace/shots）
+"""
 import json, os, subprocess, time
-import os
 from playwright.sync_api import sync_playwright
 
 OUT = os.environ.get("COACH_SHOTS_DIR", "/workspace/shots")

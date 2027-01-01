@@ -1,7 +1,8 @@
-# -*- coding: utf-8 -*-
-"""新手指引 · 第二轮验证（修正版）：结算阶段、手机横屏、404 来源。"""
+"""新手指引 · 第二轮验证：结算阶段、手机横屏、404 来源、回归全链路。
+
+前置：同上，需要本地静态服务器（见 verify-coach.py 顶部说明）。
+"""
 import json, os
-import os
 from playwright.sync_api import sync_playwright
 
 OUT = os.environ.get("COACH_SHOTS_DIR", "/workspace/shots")
