@@ -11,7 +11,8 @@
     "start": "node src/server.js",
     "test": "node test/engine.test.js",
     "verify": "npm run check:drift && npm test && npm run test:abilities",
-    "test:abilities": "node test/ability-probe.test.js"
+    "test:abilities": "node test/ability-probe.test.js",
+    "numbers": "node test/character-numbers.js"
   },
   "engines": {
     "node": ">=22.5"

@@ -152,6 +152,7 @@ server/
 ├─ test/
 │  ├─ engine.test.js      # 引擎行为快照测试（11 场景 + 21 条唯一证据覆盖度断言）
 │  ├─ ability-probe.test.js # 角色特色数值探针（32 条断言，逐条验证 20 条特色）
+│  ├─ character-numbers.js # 角色数值手册实测打印（打法手册里的数字来源）
 │  └─ baseline/           # 行为基线（改引擎前必须先跑 --update 确认是有意变更）
 ├─ deploy/                # 一键部署模板
 │  ├─ render.yaml         # Render Blueprint
@@ -166,6 +167,11 @@ server/
 │  ├─ rooms.js            # 房间状态机 + 权威意图校验 + 断线重连
 │  ├─ store.js            # node:sqlite 落库（player_stats / matches）
 │  └─ server.js           # HTTP + WebSocket 入口
+├─ docs/                  # 说明文档
+│  ├─ character-system-refactor.md  # 角色属性体系：四层结构（数据驱动）
+│  ├─ ability-verification.md       # 验证体系：唯一证据覆盖度 + 数值探针
+│  ├─ onboarding-guide.md           # 新手指引（分步高亮浮层）
+│  └─ character-playbook.md         # 角色打法手册（数值全部实测，可复跑）
 ├─ web/index.html         # 客户端（由 sync-client.js 同步）
 └─ data/starhold.db       # SQLite 数据库（WAL 模式）
 ```
@@ -211,6 +217,18 @@ npm run test:abilities  # 只跑角色特色数值探针
 - 引导层完全在客户端内，**不碰引擎**；规则说明仍看设置里的「观看教程」。
 
 详见 `docs/onboarding-guide.md`。
+
+### 角色打法手册（含实测数值）
+
+`docs/character-playbook.md` 写清四个角色怎么打：奏的资源循环、今在的异香叠层、
+植物的法伤曲线、重剑的换血爆发，以及各自的卡组与解锁顺序建议。
+
+**手册里的每个数字都由 `test/character-numbers.js` 实测打印**，不靠手写口径；
+改了引擎数值就重跑一次脚本对齐手册。
+
+```bash
+npm run numbers        # 打印 A~I 九段实测数值（底子 / 奏 / 今在 / 植物 / 重剑）
+```
 
 ## 5. 对外暴露（Nginx + TLS）
 
