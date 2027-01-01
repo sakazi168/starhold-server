@@ -1,6 +1,6 @@
 "use strict";
 /* 本文件由 scripts/extract-engine.js 从客户端 index.html 自动生成，请勿手工修改。 */
-/* 源文件：/workspace/attachments/90c44886c3b1c19e/index.html */
+/* 源文件：/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/90c44886c3b1c19e/index.html */
 const LocalEngine = (() => {
 
 

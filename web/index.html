@@ -2423,7 +2423,13 @@ body.landscape .modal-card.wide { max-width: 82vw; }
       serverUrl: (() => {
         const query = new URLSearchParams(location.search).get("server");
         if (query) return query.trim();
-        try { return (localStorage.getItem("starhold-server") || "").trim(); } catch { return ""; }
+        /* 从没设置过 → 默认连官方联机服务；设置过就听玩家的（含故意清空＝与本页同源） */
+        const official = "starhold-online-2v2-production.up.railway.app";
+        try {
+          const saved = localStorage.getItem("starhold-server");
+          if (saved === null) return official;
+          return saved.trim();
+        } catch { return official; }
       })()
     };
     online.form = { roomName: "", joinCode: online.invitedCode, friendCode: online.invitedCode, roomTimeout: 60, isPublic: true, allowSpectators: true };
@@ -4604,6 +4610,10 @@ body.landscape .modal-card.wide { max-width: 82vw; }
       }
       if (event.target.id === "playerName" || event.target.id === "inviteName") setPlayerName(event.target.value);
       if (event.target.id === "roomFilter") { online.filter = event.target.value; render(); }
+    });
+    /* 联机地址默认预填官方服务：获得焦点时全选，键入即整体替换，不会拼在预填值后面 */
+    document.addEventListener("focusin", event => {
+      if (event.target.id === "serverUrl" && event.target.value) event.target.select();
     });
 
     $("modal").addEventListener("click", event => { if (event.target === $("modal")) dismissModal(); });
