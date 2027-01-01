@@ -732,6 +732,50 @@ body.landscape .modal-card.wide { max-width: 82vw; }
 .settings-divider { border: 0; border-top: 1px solid var(--line); margin: calc(4px * var(--ui-scale)) 0; }
 .gesture-list { margin: 0; padding-left: 18px; }
 .gesture-list li { font-size: max(11px, calc(12px * var(--ui-scale))); color: var(--muted); margin-bottom: 4px; }
+
+/* ---------- 新手指引（教练层） ---------- */
+.coach-layer { position: fixed; inset: 0; z-index: 210; pointer-events: none; }
+.coach-spot {
+  position: fixed; border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(4, 8, 14, .56);
+  border: 2px solid var(--cyan); outline: 1px solid rgba(57, 213, 216, .30);
+  transition: top .18s ease, left .18s ease, width .18s ease, height .18s ease;
+}
+.coach-bubble {
+  position: fixed; pointer-events: auto; width: min(420px, 92vw);
+  background: var(--panel); border: 1px solid var(--cyan); border-radius: var(--radius-panel);
+  padding: 14px 16px; box-shadow: 0 16px 44px rgba(0, 0, 0, .55);
+}
+.coach-bubble h3 { font-size: max(13px, calc(16px * var(--ui-scale))); color: var(--cyan); margin: 0 0 4px; letter-spacing: 1px; }
+.coach-bubble p { font-size: max(12px, calc(13px * var(--ui-scale))); color: #C7D9EA; margin: 0; }
+.coach-hint { margin-top: 8px; font-size: max(11px, calc(12px * var(--ui-scale))); color: var(--gold); }
+.coach-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.coach-dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.coach-dot { width: 7px; height: 7px; border-radius: 50%; background: #2A3B4F; }
+.coach-dot.on { background: var(--cyan); }
+.coach-dot.done { background: #2C5B60; }
+.coach-count { font-size: max(11px, calc(12px * var(--ui-scale))); color: var(--muted); white-space: nowrap; }
+.coach-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.coach-actions button { flex: 0 1 auto; font-size: max(12px, calc(13px * var(--ui-scale))); padding: 8px 14px; }
+.coach-actions .primary { flex: 1 1 auto; }
+/* 对局弹窗打开时：气泡收成顶部小条，既不挡操作，也不压暗弹窗内容 */
+.coach-bubble.compact {
+  width: auto; max-width: min(560px, 94vw); padding: 8px 12px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.coach-bubble.compact h3 { margin: 0; font-size: max(12px, calc(14px * var(--ui-scale))); }
+.coach-bubble.compact p, .coach-bubble.compact .coach-meta, .coach-bubble.compact .coach-hint { display: none; }
+.coach-bubble.compact .coach-actions { margin: 0; }
+.coach-chip-count { font-size: max(11px, calc(12px * var(--ui-scale))); color: var(--muted); white-space: nowrap; }
+/* 小屏（横屏手机）收紧气泡，尽量少占可视区域 */
+@media (max-height: 520px) {
+  .coach-bubble { padding: 10px 12px; }
+  .coach-bubble h3 { font-size: max(12px, calc(14px * var(--ui-scale))); }
+  .coach-bubble p { font-size: max(11px, calc(12px * var(--ui-scale))); line-height: 1.45; }
+  .coach-dots { display: none; }
+  .coach-actions { margin-top: 6px; }
+  .coach-actions button { padding: 6px 10px; }
+}
 </style>
 </head>
 <body data-page-node-id="XiYRyXTslj3Srt4kXyqBuq">
@@ -2741,6 +2785,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
             <button class="menu-button" data-action="menu-online"><strong>联机 2v2</strong><small>开房间联机对战：双方各带两名角色，共享卡组与手牌</small></button>
             ${online.statsMode === "off" ? "" : '<button class="menu-button" data-action="menu-stats"><strong>战绩</strong><small>查看当前设备累计场次与历史记录</small></button>'}
             <button class="menu-button" data-action="menu-friends"><strong>好友 / 邀请</strong><small>使用房间码或邀请链接加入同一房间</small></button>
+            <button class="menu-button" data-action="open-coach"><strong>新手指引</strong><small>跟着高亮提示走一遍：选角 → 配卡 → 对局</small></button>
           </section>`;
         return;
       }
@@ -3037,6 +3082,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
     function openModal(title, body, options = {}) { // 非战斗页的一次性弹窗
       viewState.modal = { kind: "static" };
       _paintModal(title, body, options);
+      coach.sync();
     }
     function closeModal() {
       $("modal").hidden = true;
@@ -3044,11 +3090,13 @@ body.landscape .modal-card.wide { max-width: 82vw; }
       viewState.returnTo = null;
       viewState.selected = null;
       modalConfirm = null;
+      coach.sync();
     }
     function openBattleModal(modal) {
       viewState.modal = modal;
       viewState.fnExpanded = false;
       renderModal();
+      coach.sync();
     }
     function cancelModal() { // 取消二次确认：返回来源预览，不消耗任何资源
       const back = viewState.returnTo;
@@ -3455,6 +3503,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
           </div>
           <hr class="settings-divider">
           <button data-action="open-tutorial">观看教程</button>
+          <button data-action="open-coach">新手指引（可随时重看）</button>
           <button data-action="toggle-orientation">${document.body.classList.contains("landscape") ? "切换竖版" : "切换横版"}</button>
           ${gameMode === "online"
             ? '<button data-action="leave-room">返回主菜单（离开房间）</button>'
@@ -3877,11 +3926,301 @@ body.landscape .modal-card.wide { max-width: 82vw; }
         if (snapshot.start !== null && typeof el.setSelectionRange === "function") el.setSelectionRange(snapshot.start, snapshot.end);
       } catch {}
     }
+    /* ================= 新手指引（教练层） =================
+       形式：分步高亮浮层。遮罩只做视觉引导（pointer-events:none），
+       玩家的点击照常落在应用上，按提示在真实界面里完成每一步。
+       推进规则：跨阶段靠「当前界面阶段」判定，阶段内靠 until 条件。 */
+    const COACH_KEY = "starhold-coach-v1";
+    const COACH_STAGES = ["menu", "roles", "decks", "battle", "result"];
+    const COACH_STEPS = [
+      {
+        id: "menu-intro", stage: "menu", target: ".setup-hero",
+        title: "欢迎来到星垒",
+        text: "双人同屏 PVP 卡牌对战：每名玩家控制两名不同角色，两名角色全部阵亡才判负。"
+      },
+      {
+        id: "menu-start", stage: "menu", target: '[data-action="menu-local"]', action: "click",
+        title: "从本地 2v2 开始",
+        text: "点击高亮的「本地 2v2」进入选角。同一台设备上两名玩家轮流操作，规则与联机 2v2 完全一致。"
+      },
+      {
+        id: "roles-rule", stage: "roles", target: ".role-group-title",
+        title: "双方各选两名角色",
+        text: "玩家 1 与玩家 2 各挑两名角色。同一玩家的两名角色不能重复，对手之间可以重复。"
+      },
+      {
+        id: "roles-pick", stage: "roles", target: ".role-option",
+        title: "点选角色",
+        text: () => "依次为双方各选两名角色（已选 " + setup.roles.filter(Boolean).length + " / 4），选中的角色会亮起边框。",
+        until: () => setup.roles.filter(Boolean).length === 4,
+        hint: "选满四名角色后自动进入下一步"
+      },
+      {
+        id: "roles-next", stage: "roles", target: '[data-action="to-decks"]', action: "click",
+        title: "进入配卡",
+        text: "两名角色共用一副牌库与一副手牌。点击高亮的「下一步」开始配置共享卡组。"
+      },
+      {
+        id: "decks-list", stage: "decks", target: ".deck-list",
+        title: "配置共享卡组",
+        text: "每名玩家一套卡组，最多 20 张，两名角色共用。点卡片可展开完整效果，用 +/− 调整张数。"
+      },
+      {
+        id: "decks-start", stage: "decks", target: '[data-action="start-game"]', action: "click",
+        title: "开始对局",
+        text: "点击高亮的「开始 2v2 对局」进入战斗。开局先分配兵力，再更换行动卡。"
+      },
+      {
+        id: "battle-decision", stage: "battle", target: "#actionButton",
+        title: "公共决策",
+        text: "每个大回合先做公共决策：兵力分配与更换行动卡。点左轨 ⚡ 打开行动面板，待办会亮起徽标。"
+      },
+      {
+        id: "battle-units", stage: "battle", target: ".char-card",
+        title: "角色状态",
+        text: "战区显示四名角色的 HP、cost、兵力与护盾。双击角色卡可查看天赋与正在解锁的额外能力。"
+      },
+      {
+        id: "battle-band", stage: "battle", target: "#bandBottom",
+        title: "共享手牌与卡组",
+        text: "下方资源带是本方的共享手牌、行动卡与卡组。牌库抽空时，墓地与手牌会自动洗回。"
+      },
+      {
+        id: "battle-endturn", stage: "battle", target: "#halfKey",
+        title: "结束该回合",
+        text: "本回合操作完成后，点左下半圆功能键展开「结束该回合」，双击或长按确认，交给下一名角色。"
+      },
+      {
+        id: "result", stage: "result", target: ".result-banner, #modalActions",
+        title: "对局结算",
+        text: "对局结束会显示胜负与结束原因。可以「按原配置重开」，也可以「重新选角与配卡」再来一局。"
+      }
+    ];
+
+    const coach = (() => {
+      let active = false;
+      let index = 0;
+      let layer = null, spot = null, bubble = null;
+
+      const hasSeen = () => { try { return !!JSON.parse(localStorage.getItem(COACH_KEY) || "{}").seen; } catch { return false; } };
+      const markSeen = () => { try { localStorage.setItem(COACH_KEY, JSON.stringify({ seen: true, at: Date.now() })); } catch {} };
+
+      function stage() {
+        if (gameState && gameState.phase === "gameOver") return "result";
+        if (gameState) return "battle";
+        if (appView === "setup" && !setup.online && setup.step === "decks") return "decks";
+        if (appView === "setup" && !setup.online && setup.step === "roles") return "roles";
+        if (appView === "menu") return "menu";
+        return "away";
+      }
+
+      function ensureDom() {
+        if (layer) return;
+        layer = document.createElement("div");
+        layer.className = "coach-layer";
+        layer.hidden = true;
+        layer.innerHTML = '<div class="coach-spot" hidden></div><div class="coach-bubble" hidden></div>';
+        document.body.appendChild(layer);
+        spot = layer.querySelector(".coach-spot");
+        bubble = layer.querySelector(".coach-bubble");
+        layer.addEventListener("click", event => {
+          const btn = event.target.closest("[data-coach]");
+          if (!btn) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const kind = btn.dataset.coach;
+          if (kind === "next") { index += 1; sync(); }
+          else if (kind === "prev") { index = Math.max(0, index - 1); sync(); }
+          else if (kind === "skip") { finish(); }
+          else if (kind === "resume") {
+            const back = document.querySelector('[data-action="menu-main"]');
+            if (back) back.click();
+          }
+        });
+        const reanchor = () => {
+          if (!active) return;
+          const step = COACH_STEPS[index];
+          if (!step) return;
+          anchor(step, step.target ? document.querySelector(step.target) : null);
+        };
+        window.addEventListener("resize", reanchor);
+        window.addEventListener("scroll", reanchor, true);
+        // 弹窗与界面结构变化不一定经过 render()，这里兜底重排；引导层自身的改动直接忽略，避免自激。
+        let pendingSync = false;
+        const observer = new MutationObserver(mutations => {
+          if (!active || pendingSync) return;
+          if (mutations.some(item => item.target && item.target.closest && item.target.closest(".coach-layer"))) return;
+          pendingSync = true;
+          requestAnimationFrame(() => { pendingSync = false; sync(); });
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
+
+      function start(from = 0) {
+        ensureDom();
+        active = true;
+        index = Math.max(0, Math.min(from, COACH_STEPS.length - 1));
+        layer.hidden = false;
+        document.body.classList.add("coach-on");
+        sync();
+      }
+
+      function finish() {
+        active = false;
+        markSeen();
+        if (layer) layer.hidden = true;
+        document.body.classList.remove("coach-on");
+        document.body.style.paddingBottom = "";
+        document.body.style.paddingTop = "";
+        showToast("新手指引已结束，可随时从主菜单重看");
+      }
+
+      function sync() {
+        if (!active) return;
+        const st = stage();
+        if (st === "away") { renderAway(); return; }
+        let guard = 0;
+        while (guard++ < 64) {
+          if (index >= COACH_STEPS.length) { finish(); return; }
+          const step = COACH_STEPS[index];
+          if (COACH_STAGES.indexOf(step.stage) < COACH_STAGES.indexOf(st)) { index += 1; continue; }
+          if (step.until && step.until()) { index += 1; continue; }
+          renderStep(step);
+          return;
+        }
+      }
+
+      function renderAway() {
+        spot.hidden = true;
+        bubble.innerHTML = '<h3>引导暂时停下</h3><p>新手指引目前只覆盖本地 2v2 流程；联机 2v2 的选角、配卡与对局界面完全相同，可以直接上手。</p>'
+          + '<div class="coach-actions"><button class="primary" data-coach="resume">回到主菜单继续</button><button data-coach="skip">跳过引导</button></div>';
+        bubble.hidden = false;
+        place(null, null);
+      }
+
+      function html(step, compact) {
+        const total = COACH_STEPS.length;
+        const text = typeof step.text === "function" ? step.text() : step.text;
+        const dots = COACH_STEPS.map((item, i) => '<i class="coach-dot' + (i === index ? " on" : i < index ? " done" : "") + '"></i>').join("");
+        const canPrev = index > 0 && COACH_STEPS[index - 1].stage === step.stage;
+        const last = index === total - 1;
+        const buttons = [];
+        if (canPrev) buttons.push('<button data-coach="prev">上一步</button>');
+        if (!step.until) buttons.push('<button class="primary" data-coach="next">' + (last ? "完成引导" : "下一步") + "</button>");
+        buttons.push('<button data-coach="skip">' + (last ? "结束" : "跳过引导") + "</button>");
+        if (compact) {
+          return '<h3>' + esc(step.title) + '</h3><span class="coach-chip-count">第 ' + (index + 1) + " / " + total + " 步</span>"
+            + '<div class="coach-actions">' + buttons.join("") + "</div>";
+        }
+        const hint = step.until
+          ? '<div class="coach-hint">完成条件：' + esc(step.hint || "完成后自动进入下一步") + "</div>"
+          : step.action === "click" ? '<div class="coach-hint">请点击高亮的元素完成本步</div>' : "";
+        return '<h3>' + esc(step.title) + "</h3><p>" + esc(text) + "</p>" + hint
+          + '<div class="coach-meta"><div class="coach-dots">' + dots + '</div><span class="coach-count">第 ' + (index + 1) + " / " + total + " 步</span></div>"
+          + '<div class="coach-actions">' + buttons.join("") + "</div>";
+      }
+
+      function renderStep(step) {
+        const target = step.target ? document.querySelector(step.target) : null;
+        const compact = !!(viewState && viewState.modal) && step.stage === "battle";
+        bubble.classList.toggle("compact", compact);
+        bubble.innerHTML = html(step, compact);
+        bubble.hidden = false;
+        if (target) {
+          const r = target.getBoundingClientRect();
+          if ((r.bottom > window.innerHeight - 12 || r.top < 12) && r.height > 2) {
+            try { target.scrollIntoView({ block: "center", inline: "nearest" }); } catch {}
+          }
+        }
+        anchor(step, target, compact);
+        if (target) requestAnimationFrame(() => {
+          if (!active || COACH_STEPS[index] !== step) return;
+          anchor(step, document.querySelector(step.target), compact);
+        });
+      }
+
+      function anchor(step, target, compact) {
+        if (target && !compact) {
+          const r = target.getBoundingClientRect();
+          if (r.width > 2 && r.height > 2) {
+            spot.hidden = false;
+            spot.style.top = r.top + "px";
+            spot.style.left = r.left + "px";
+            spot.style.width = r.width + "px";
+            spot.style.height = r.height + "px";
+          } else spot.hidden = true;
+        } else spot.hidden = true;
+        place(step, target, compact);
+      }
+
+      function place(step, target, compact) {
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const margin = 10, gap = 14;
+        const bw = bubble.offsetWidth || 320, bh = bubble.offsetHeight || 160;
+        const bottom = { left: (vw - bw) / 2, top: vh - bh - margin };
+        const modalOpen = !!(viewState && viewState.modal);
+        const stageName = step ? step.stage : "";
+        const pinned = stageName !== "battle" && stageName !== "result";
+        let rect = null;
+        if (target) {
+          rect = target.getBoundingClientRect();
+          if (rect.width < 2 || rect.height < 2) rect = null;
+        }
+        if (compact) {                       // 对局弹窗打开：收成顶部小条，并取消遮罩
+          bubble.style.left = Math.max(margin, (vw - bw) / 2) + "px";
+          bubble.style.top = margin + "px";
+          document.body.style.paddingBottom = "0px";
+          return;
+        }
+        if (stageName === "result") {        // 结算弹窗：放顶部，避免压住弹窗底部按钮
+          bubble.style.left = Math.max(margin, Math.min((vw - bw) / 2, vw - bw - margin)) + "px";
+          bubble.style.top = margin + "px";
+          document.body.style.paddingBottom = "0px";
+          return;
+        }
+        // 菜单 / 选角 / 配卡：气泡停靠在视口一端，并按气泡实际高度给页面留白，不会压住可点元素
+        if (pinned) {
+          const short = vh <= 520;   // 横屏手机：底部空间不够，改停靠顶部
+          bubble.style.left = Math.max(margin, Math.min(bottom.left, vw - bw - margin)) + "px";
+          bubble.style.top = short ? margin + "px" : Math.max(margin, bottom.top) + "px";
+          document.body.style.paddingBottom = short ? "0px" : Math.round(bh + 28) + "px";
+          document.body.style.paddingTop = short ? Math.round(bh + 28) + "px" : "0px";
+          return;
+        }
+        document.body.style.paddingBottom = "0px";
+        document.body.style.paddingTop = "0px";
+        if (!rect || modalOpen) {
+          bubble.style.left = Math.max(margin, Math.min(bottom.left, vw - bw - margin)) + "px";
+          bubble.style.top = Math.max(margin, bottom.top) + "px";
+          return;
+        }
+        const candidates = [
+          { name: "bottom", left: rect.left + rect.width / 2 - bw / 2, top: rect.bottom + gap },
+          { name: "top", left: rect.left + rect.width / 2 - bw / 2, top: rect.top - bh - gap },
+          { name: "right", left: rect.right + gap, top: rect.top + rect.height / 2 - bh / 2 },
+          { name: "left", left: rect.left - bw - gap, top: rect.top + rect.height / 2 - bh / 2 }
+        ];
+        const prefer = (step && step.placement) || "bottom";
+        const order = prefer === "top" ? ["top", "bottom", "right", "left"]
+          : prefer === "right" ? ["right", "left", "bottom", "top"]
+          : prefer === "left" ? ["left", "right", "bottom", "top"]
+          : ["bottom", "top", "right", "left"];
+        const overlap = c => !(c.left + bw < rect.left - 4 || c.left > rect.right + 4 || c.top + bh < rect.top - 4 || c.top > rect.bottom + 4);
+        const inView = c => c.left >= margin && c.top >= margin && c.left + bw <= vw - margin && c.top + bh <= vh - margin;
+        const sorted = order.map(n => candidates.find(c => c.name === n)).filter(Boolean);
+        const chosen = sorted.find(c => inView(c) && !overlap(c)) || sorted.find(c => inView(c)) || sorted.find(c => !overlap(c)) || bottom;
+        bubble.style.left = Math.max(margin, Math.min(chosen.left, vw - bw - margin)) + "px";
+        bubble.style.top = Math.max(margin, Math.min(chosen.top, vh - bh - margin)) + "px";
+      }
+
+      return { start, sync, finish, seen: hasSeen, isActive: () => active };
+    })();
     function render() {
       const snapshot = captureUiState();
       if (!gameState) { closeModal(); renderSetup(); }
       else renderGame();
       restoreUiState(snapshot);
+      coach.sync();
     }
 
     /* ================= 事件分发与手势 ================= */
@@ -4122,6 +4461,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
       if (action === "open-settings" && gameState) openBattleModal({ kind: "settings" });
       if (action === "ui-scale") setUiScale(button.dataset.scale);
       if (action === "open-tutorial") openBattleModal({ kind: "tutorial" });
+      if (action === "open-coach") { closeModal(); coach.start(0); }
       if (action === "toggle-orientation") {
         const order = ["auto", "landscape", "portrait"];
         const idx = order.indexOf(viewState.orientation);
@@ -4329,6 +4669,8 @@ body.landscape .modal-card.wide { max-width: 82vw; }
       connectOnline();
     }
     render();
+    // 首次进入自动弹出新手指引；看过或跳过后不再打扰，主菜单可随时重看
+    setTimeout(() => { if (appView === "menu" && !coach.seen()) coach.start(0); }, 900);
 </script>
 </body>
 </html>
