@@ -167,6 +167,11 @@ function alternationIntent(state, actor, ctx, style, token) {
     if (attackIndex < 0 || actor.troops < LocalEngine.attackTroopCost(actor)) return null;
     return { action: "useAction", index: attackIndex, target: "character" };
   }
+  if (token === "defend") {
+    const defendIndex = actor.slots.indexOf("defend");
+    if (defendIndex < 0) return null;
+    return { action: "useAction", index: defendIndex };
+  }
   if (token === "drawCard") {
     const drawIndex = actor.slots.indexOf("draw");
     if (drawIndex < 0) return null;
@@ -334,6 +339,43 @@ const SCENARIOS = [
     }
   },
   {
+    /* 今在的招牌【二连攻击】：必须先解锁到额3，再打出 50% 倍率的两击 */
+    name: "专项-今在-二连攻击", seed: 20261010, maxSteps: 3000,
+    configs: [{ role: "今在", decks: DECK_A }, { role: "奏", decks: DECK_B }],
+    styles: {
+      "今在": {
+        unlockLimit: 4, maxUnlockIndex: 2, maxBuy: 1, exchangeSpecialDraw: false,
+        buyPlan: (state, actor) => {
+          const locked = actor.unlocked.findIndex(value => !value);
+          const reserve = locked >= 0 ? LocalEngine.costFor(actor, 10) : 0;
+          if (actor.cost - reserve < 4) return null;
+          return "attack";
+        },
+        actPriority: ["unlock", "attack", "endTurn"]
+      },
+      /* 对手要够"软"：今在 400 血、atk 0 只能挨打，植物法伤 264 两回合就把它打死 */
+      "奏": { unlockLimit: 0, maxBuy: 1, exchangeSpecialDraw: false, buyPlan: () => "attack", actPriority: ["attack", "endTurn"] }
+    }
+  },
+  {
+    /* 重剑【破防换卡】：目标用【防御】拿到 50% 受伤减免后，重剑攻击应无视 30 个百分点 */
+    name: "专项-重剑-破防无视减免", seed: 20261111, maxSteps: 3000,
+    configs: [{ role: "重剑", decks: DECK_A }, { role: "奏", decks: DECK_B }],
+    styles: {
+      "重剑": {
+        unlockLimit: 2, maxUnlockIndex: 1, maxBuy: 2, exchangeSpecialDraw: false,
+        buyPlan: (state, actor) => {
+          const locked = actor.unlocked.findIndex(value => !value);
+          const reserve = locked >= 0 ? LocalEngine.costFor(actor, 10) : 0;
+          if (actor.cost - reserve < 4) return null;
+          return "attack";
+        },
+        actPriority: ["unlock", "attack", "endTurn"]
+      },
+      "奏": { maxBuy: 2, exchangeSpecialDraw: false, buyPlan: () => "defend", actPriority: ["defend", "attack", "endTurn"] }
+    }
+  },
+  {
     name: "专项-引擎-行动卡与特殊抽卡", seed: 20260909, maxSteps: 3000,
     configs: [{ role: "重剑", decks: DECK_A }, { role: "奏", decks: DECK_B }],
     styles: {
@@ -353,26 +395,27 @@ const SCENARIOS = [
 
 /* ---------- 覆盖度要求：每个角色的每条能力都要被触发 ---------- */
 const REQUIRED_COVERAGE = [
-  ["今在-基础天赋-异香", "异香"],
-  ["今在-额1-持盾异香", "持盾加成"],
-  ["今在-额2-debuff扩散", "额2触发"],
-  ["今在-额3-二连攻击", "双攻"],
-  ["今在-额4-异香结算", "异香重置"],
-  ["奏-基础天赋-七攻刷新", "七次攻击行动完成"],
-  ["奏-额1-音时奏音", "音时"],
-  ["奏-额2-攻击补给", "计数满 3"],
-  ["奏-额3-音时回响", "音时 +5"],
-  ["奏-额4-低耗演奏", "cost 消耗 -1"],
-  ["植物-基础天赋-法伤", "法术伤害"],
-  ["植物-额1-法术汲取", "吸血"],
-  ["植物-额2-生机护盾", "累计回复"],
-  ["植物-额3-cost继承", "额外继承"],
-  ["植物-额4-拟态", "拟态"],
-  ["重剑-基础天赋-扣血双攻", "重剑 天赋扣血"],
-  ["重剑-额1-破防换卡", "无视减免"],
-  ["重剑-额2-回初攻击", "回合初获得攻击行动卡"],
-  ["重剑-额3-击杀返还", "击杀"],
-  ["重剑-额4-扣血减半", "双攻 +"]
+  ["今在-基础天赋-异香", /异香经过两个整轮，重置/],
+  ["今在-额1-持盾异香", /异香 \d+ 层（持盾加成）/],
+  ["今在-额2-debuff扩散", /额2触发：玩家 \d+ · .+ 异香 \+\d+/],
+  ["今在-额3-二连攻击", /玩家 \d+ · 今在 本次攻击倍率 50%/],
+  ["今在-额4-异香结算", /今在 额4异香重置/],
+  ["奏-基础天赋-七攻刷新", /七次攻击行动完成/],
+  ["奏-额1-音时奏音", /消耗 \d+ 层音时，获得 1 层奏音/],
+  ["奏-额2-攻击补给", /奏 额2计数满 3/],
+  ["奏-额3-音时回响", /额3：音时 \+5/],
+  ["奏-额4-低耗演奏", /额4：永久 cost 消耗 -1/],
+  ["植物-基础天赋-法伤", /造成 \d+ 点法术伤害/],
+  ["植物-额1-法术汲取", /额1吸血：玩家 \d+ · 植物 HP \+\d+/],
+  ["植物-额2-生机护盾", /额2累计回复：玩家 \d+ · 植物 护盾 \+\d+/],
+  ["植物-额3-cost继承", /额3：下轮额外继承 \d+ cost/],
+  ["植物-额4-拟态", /生成拟态 #\d+/],
+  ["重剑-基础天赋-扣血双攻", /重剑 天赋扣血：玩家 \d+ · 重剑 HP -30/],
+  ["重剑-额1-破防换卡（解锁）", /解锁额1【破防换卡】/],
+  ["重剑-额1-破防换卡（无视减免生效）", /无视减免 30 个百分点/],
+  ["重剑-额2-回初攻击", /额2：回合初获得攻击行动卡/],
+  ["重剑-额3-击杀返还", /重剑 击杀玩家 \d+ · .+：cost \+\d+、兵力 \+\d+、伤害 \+\d+%/],
+  ["重剑-额4-扣血减半", /重剑 天赋扣血：玩家 \d+ · 重剑 HP -15/]
 ];
 
 /* ---------- 主流程 ---------- */
@@ -420,7 +463,7 @@ function run() {
   }
 
   const joined = allLogs.join("\n");
-  const missing = REQUIRED_COVERAGE.filter(([, marker]) => !joined.includes(marker));
+  const missing = REQUIRED_COVERAGE.filter(([, marker]) => !marker.test(joined));
   if (missing.length) {
     console.log("\n❌ 覆盖度不足，以下能力分支在场景中从未被触发：");
     missing.forEach(([label, marker]) => console.log("   - " + label + "（日志标记：" + marker + "）"));
@@ -429,7 +472,7 @@ function run() {
   console.log("\n覆盖度检查通过：" + REQUIRED_COVERAGE.length + " 条角色能力分支全部被触发。");
   console.log("各能力由哪个场景覆盖：");
   for (const [label, marker] of REQUIRED_COVERAGE) {
-    const owners = perScenario.filter(item => item.text.includes(marker)).map(item => item.name);
+    const owners = perScenario.filter(item => marker.test(item.text)).map(item => item.name);
     console.log("   " + label + " ← " + (owners.join("、") || "（无）"));
   }
 

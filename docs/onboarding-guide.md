@@ -44,6 +44,8 @@
 
 - **跨阶段推进靠当前界面阶段判定** —— 用户真的走完了流程才算推进。
 - **阶段内推进靠 until 条件** —— 例如「选满 4 名角色」。
+- **阶段倒退要回退** —— 用户从对局退回主菜单时，引导会回到「菜单」阶段的第 1 步，
+  而不是把战斗提示留在菜单页（这是自检时发现并修掉的）。
 
 因此用户在任一步离开流程（跳去联机）引导会自动暂停并说明原因，回到主菜单即恢复。
 
@@ -80,7 +82,9 @@
 ## 7. 验证
 
 ```bash
-node scripts/sync-client.js          # 同步客户端并重抽引擎（改完必跑）
-npm run verify                       # 引擎漂移 + 9 场景行为快照（引导不碰引擎，必须全绿）
-python3 test/browser/verify-coach.py  # 无头 Chromium 走完 12 步（需 pip install playwright）
+node scripts/sync-client.js             # 同步客户端并重抽引擎（改完必跑）
+npm run verify                          # 引擎漂移 + 11 场景行为快照 + 21 条覆盖度 + 32 条数值探针
+python3 test/browser/verify-coach.py    # 无头 Chromium 走完 12 步（需 pip install playwright）
+python3 test/browser/verify-coach2.py   # 结算步 / 手机横屏 / 404 来源
+python3 test/browser/verify-coach3.py   # 阶段倒退回退
 ```

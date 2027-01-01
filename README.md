@@ -190,11 +190,13 @@ node scripts/sync-client.js
 ### 回归安全网
 
 ```bash
-npm run verify   # 引擎漂移校验（src/engine.js ↔ web/index.html）+ 9 场景行为快照测试
-npm test         # 只跑行为快照测试
+npm run verify          # 漂移校验 + 11 场景行为快照 + 21 条覆盖度断言 + 32 条数值探针
+npm test                # 只跑行为快照测试
+npm run test:abilities  # 只跑角色特色数值探针
 ```
 
-- 快照覆盖 9 个场景、3114 步，全部跑到 gameOver，并强制断言 **20 条角色能力分支全部被触发**。
+- 快照覆盖 **11 个场景**，全部跑到 gameOver，并强制断言 **21 条角色能力分支全部被触发**（标记是唯一证据，不会被别的能力顶替）。
+- 数值探针 `test/ability-probe.test.js` 逐条断言 **20 条角色特色（32 项数值）真的生效**，不依赖日志文案。
 - **部署链路自带卡口**：Railway / Render / Docker 构建阶段都会先跑 `npm run verify`，不通过就不发布新版本。
 
 ### 新手指引（分步高亮浮层）

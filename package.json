@@ -10,7 +10,8 @@
     "check:drift": "node scripts/check-engine-drift.js",
     "start": "node src/server.js",
     "test": "node test/engine.test.js",
-    "verify": "npm run check:drift && npm test"
+    "verify": "npm run check:drift && npm test && npm run test:abilities",
+    "test:abilities": "node test/ability-probe.test.js"
   },
   "engines": {
     "node": ">=22.5"

@@ -4000,7 +4000,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
     const coach = (() => {
       let active = false;
       let index = 0;
-      let layer = null, spot = null, bubble = null;
+      let layer = null, spot = null, bubble = null, lastHtml = "";
 
       const hasSeen = () => { try { return !!JSON.parse(localStorage.getItem(COACH_KEY) || "{}").seen; } catch { return false; } };
       const markSeen = () => { try { localStorage.setItem(COACH_KEY, JSON.stringify({ seen: true, at: Date.now() })); } catch {} };
@@ -4060,6 +4060,7 @@ body.landscape .modal-card.wide { max-width: 82vw; }
         ensureDom();
         active = true;
         index = Math.max(0, Math.min(from, COACH_STEPS.length - 1));
+        lastHtml = "";
         layer.hidden = false;
         document.body.classList.add("coach-on");
         sync();
@@ -4083,7 +4084,13 @@ body.landscape .modal-card.wide { max-width: 82vw; }
         while (guard++ < 64) {
           if (index >= COACH_STEPS.length) { finish(); return; }
           const step = COACH_STEPS[index];
-          if (COACH_STAGES.indexOf(step.stage) < COACH_STAGES.indexOf(st)) { index += 1; continue; }
+          const si = COACH_STAGES.indexOf(step.stage), ci = COACH_STAGES.indexOf(st);
+          if (si < ci) { index += 1; continue; }                       // 该阶段已走过
+          if (si > ci) {                                                // 用户退回更早的阶段（如从对局回主菜单）
+            const back = COACH_STEPS.findIndex(item => item.stage === st);
+            index = back >= 0 && back < index ? back : index + 1;
+            continue;
+          }
           if (step.until && step.until()) { index += 1; continue; }
           renderStep(step);
           return;
@@ -4124,7 +4131,8 @@ body.landscape .modal-card.wide { max-width: 82vw; }
         const target = step.target ? document.querySelector(step.target) : null;
         const compact = !!(viewState && viewState.modal) && step.stage === "battle";
         bubble.classList.toggle("compact", compact);
-        bubble.innerHTML = html(step, compact);
+        const markup = html(step, compact);
+        if (markup !== lastHtml) { bubble.innerHTML = markup; lastHtml = markup; }
         bubble.hidden = false;
         if (target) {
           const r = target.getBoundingClientRect();
